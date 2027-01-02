@@ -1,7 +1,11 @@
 const test = require('node:test'), assert = require('node:assert/strict'), M = require('../public/memory.js');
-test('זיכרון: 36 קלפים שונים בכל נושא, בשם, במזהה ובאימוג\'י', () => {
-  assert.equal(Object.keys(M.TOPICS).length, 5);
-  for (const [k, t] of Object.entries(M.TOPICS)) { const e = t.items.map(x => x.e).filter(Boolean); assert.equal(t.items.length, 36, k); for (const f of ['id', 'name']) assert.equal(new Set(t.items.map(x => x[f])).size, 36, k + f); assert.equal(new Set(e).size, e.length, k); assert.ok(t.items.every(x => /^[a-z-]+$/.test(x.id) && /^[א-ת' ]+$/.test(x.name)), k); assert.ok(M.fits(k, 18), k); }
+test('זיכרון: בכל נושא 36 קלפים שונים לפחות, ולכל קלף תמונה או אימוג\'י', () => {
+  const fs = require('node:fs'), path = require('node:path'), dir = path.join(__dirname, '../public/memory'), crypto = require('node:crypto'); assert.equal(Object.keys(M.TOPICS).length, 6);
+  for (const [k, t] of Object.entries(M.TOPICS)) {
+    assert.ok(t.items.length >= 36, k); for (const f of ['id', 'name']) assert.equal(new Set(t.items.map(x => x[f])).size, t.items.length, k + f); assert.ok(t.items.every(x => /^[a-z-]+$/.test(x.id) && /^[א-ת' ]{2,17}$/.test(x.name)), k);
+    if (!t.pics) { assert.equal(new Set(t.items.map(x => x.e)).size, t.items.length, k); assert.ok(t.items.every(x => x.e), k); continue; }
+    const files = fs.readdirSync(path.join(dir, k)); assert.deepEqual(files.sort(), t.items.map(x => x.id + '.webp').sort(), k); assert.equal(new Set(files.map(f => crypto.createHash('sha1').update(fs.readFileSync(path.join(dir, k, f))).digest('hex'))).size, files.length, k);
+  }
 });
 test('זיכרון: ניחוש נכון, טעות, פסילה ודילוג על מי שנפסל', () => {
   const s = M.start({ topic: 'animals', size: 6, max: 2, peek: 0, names: ['א', 'ב', 'ג'] }); assert.equal(s.cards.length, 6); assert.equal(s.phase, 'play');

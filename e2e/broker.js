@@ -1,6 +1,6 @@
 /* שרת היכרות מקומי לבדיקות, באותו פרוטוקול כמו PeerJS. שימוש: node broker.js <פורט> <index.html> */
 const http = require('http'), crypto = require('crypto'), fs = require('fs'), [, , port, page] = process.argv, all = new Map();
-const s = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(page)); });
+const s = http.createServer((q, r) => { const m = /^\/memory\/[a-z]+\/[a-z-]+\.webp$/.exec(q.url); if (m) { try { const b = fs.readFileSync(__dirname + '/../public' + m[0]); r.setHeader('content-type', 'image/webp'); return r.end(b); } catch { r.statusCode = 404; return r.end(); } } r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(page)); });
 s.on('upgrade', (q, sock) => {
   const u = new URL(q.url, 'http://x'), id = u.searchParams.get('id'), token = u.searchParams.get('token');
   sock.write('HTTP/1.1 101 x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + crypto.createHash('sha1').update(q.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64') + '\r\n\r\n');
