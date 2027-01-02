@@ -84,6 +84,24 @@ async def main():
     async def kick_and_close(): # בלי אישור משתתפים, הסרה נועלת את החדר והמארח יודע על זה. לחיצה אחת על "סגירה ומחיקה" לא מוחקת
       H=await page();pin=await host(H);k=await page();await join(k,pin);await H.click('[data-do=kick] >> nth=0');assert 'החדר ננעל' in await H.inner_text('#toast');await k.wait_for_selector('text=אתם כבר לא במשחק');await H.click('[data-do=lock]')
       k=await page();await join(k,pin,1);await H.dblclick('[data-do=end]');await H.click('[data-do=close]');await H.wait_for_timeout(600);assert await H.locator('[data-do=again]').count()==1 and 'לחצו שוב' in await H.inner_text('#toast');await H.click('[data-do=close]');await H.wait_for_selector('text=איך משחקים?');assert not await H.locator('#toast.on').count();await k.wait_for_selector('text=החדר נסגר')
+    async def start_floats(): # הרבה משתתפים: המארח מגיע ל"מתחילים" מכל מקום בדף, בלי לגלול
+      H=await page();pin=await host(H)
+      async def seen(tag):
+        for w,h in((360,640),(390,844),(844,390)):
+          await H.set_viewport_size({'width':w,'height':h})
+          for y in(0,.5,1):
+            await H.evaluate('y=>scrollTo(0,y*document.documentElement.scrollHeight)',y);await H.wait_for_timeout(120)
+            r=await H.evaluate("()=>{const b=document.querySelector('.bar.host .go'),r=b.getBoundingClientRect(),e=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return [r.top>=0&&r.bottom<=innerHeight,b.contains(e)||b.disabled,document.documentElement.scrollWidth<=innerWidth,Math.round(r.top),innerHeight]}");assert all(r[:3]),(tag,w,h,y,r)
+          await H.screenshot(path=f'/tmp/w_float_{tag}_{w}.png')
+          k=await H.evaluate("()=>{const k=[...document.querySelectorAll('.kid')].at(-1);return !k||k.getBoundingClientRect().bottom<=document.querySelector('.bar.host .go').getBoundingClientRect().top}");assert k,(tag,w,'המשתתף האחרון מוסתר')
+        for w,h in((820,1180),(1280,720),(1920,1080)): # בטאבלט ובמחשב הכפתור נשאר בסרגל
+          await H.set_viewport_size({'width':w,'height':h});assert await H.evaluate("()=>{const b=document.querySelector('.bar.host'),g=b.querySelector('.go');return getComputedStyle(g).position==='static'&&g.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom}"),(tag,w)
+      for w,h in((390,844),(568,320),(844,390)): # בזמן כתיבת שם לחדר הכפתור לא מכסה את השדה
+        await H.set_viewport_size({'width':w,'height':h});await H.evaluate('scrollTo(0,0)');await H.click('[data-do=roomOn]');await H.wait_for_selector('#rn');await H.screenshot(path=f'/tmp/w_float_name_{w}.png')
+        assert await H.evaluate("()=>{const r=document.querySelector('#rn').getBoundingClientRect(),g=document.querySelector('.bar.host .go'),b=g.getBoundingClientRect();return getComputedStyle(g).position==='static'&&(b.bottom<=r.top||b.top>=r.bottom)&&document.documentElement.scrollWidth<=innerWidth}"),('name',w);await H.reload();await H.wait_for_selector('.gate .big')
+      await seen('empty');k=await page();await join(k,pin);await H.wait_for_selector('.kid')
+      await H.evaluate("()=>{const a=()=>{const g=document.querySelector('.kids'),k=g?.querySelector('.kid');if(k&&g.children.length<30)for(let i=0;i<30;i++)g.append(k.cloneNode(true))};a();new MutationObserver(a).observe(document.body,{childList:true,subtree:true})}")
+      await seen('many');await H.set_viewport_size({'width':390,'height':844});await H.evaluate('scrollTo(0,1200)');await H.click('[data-do=next]');await H.wait_for_selector('.ring');await seen('question')
     async def late_joiner_bar(): # מי שמחכה לאישור באמצע שאלה מוסיף כפתור לסרגל המארח. מספר השאלה לא נמעך לעמודה של אותיות
       H=await page();pin=await host(H,approve=True);k=await page();await join(k,pin,0,'מחכים לאישור');await H.click('[data-do=approve]');await k.wait_for_selector('text=אתם בפנים');await H.click('[data-do=next]');await H.wait_for_selector('.ring');bad=[]
       async def look(name):
@@ -137,7 +155,7 @@ async def main():
         H=await page();pin=await host(H)
         for _ in range(2):await H.reload();await H.wait_for_selector('.gate .big');assert await H.inner_text('.gate .big')==pin
         await H.context.close()
-    for f in [guide_screen,reveal_big,warm_room,instant_reload,join_many,approve_flow,kick_and_close,late_joiner_bar,malicious,remote_reuse,remote_after_change,stale_seat_new_qr,same_tab_qr,ex_host_plays,duplicate_host,nick_during_host_reload,big_quiz_reload,evil_host,offline_close,ghost_link]:
+    for f in [guide_screen,reveal_big,warm_room,instant_reload,join_many,approve_flow,kick_and_close,start_floats,late_joiner_bar,malicious,remote_reuse,remote_after_change,stale_seat_new_qr,same_tab_qr,ex_host_plays,duplicate_host,nick_during_host_reload,big_quiz_reload,evil_host,offline_close,ghost_link]:
       if ONLY and f.__name__ not in ONLY:continue
       try:await f();print('PASS',f.__name__,flush=True)
       except Exception as e:why=(str(e) or repr(e))[:420].replace('\n',' ');fails.append(f.__name__+': '+why);print('FAIL',f.__name__,why,flush=True)
