@@ -619,15 +619,15 @@ button.tile,.show .tile{box-shadow:0 5px 0 #2a142040}button.tile.on{box-shadow:0
 .n6{--c:3}.n18,.n24,.n36{--c:6}
 @media(min-width:901px) and (orientation:landscape){.n24{--c:8}.n36{--c:9}.n36.mboard{max-width:1500px}.n6.mboard,.n12.mboard{max-width:min(820px,125vh)}} /* מסך רחב: התמונות גדולות יותר כך */
 @media(orientation:portrait) and (max-width:760px){.n6{--c:2}.n12,.n18{--c:3}.n24{--c:4}}
-@media(orientation:landscape) and (max-height:480px){.n6,.n12{--c:6}.n18{--c:9}.n24{--c:8}.n36{--c:9}.mplay{height:auto;min-height:100dvh}.mboard{flex:none;grid-auto-rows:62px;overflow:visible}.mtop{min-height:64px}.mtools form{display:none}}
-@media(orientation:portrait) and (max-height:600px){.mplay{height:auto;min-height:100dvh}.mboard{flex:none;overflow:visible}}
+@media(orientation:landscape) and (max-height:480px){.n6,.n12{--c:6}.n18{--c:9}.n24{--c:8}.n36{--c:9}.mplay{height:auto;min-height:100dvh}.mboard{flex:none;grid-auto-rows:62px;overflow:visible}.mtop{min-height:64px}}
+@media(orientation:landscape) and (max-height:480px){.n24{grid-auto-rows:60px}.n36{grid-auto-rows:46px}}
 .mcard{min-width:0;min-height:0;padding:0;border:0;background:none;perspective:900px;border-radius:14px}.mcard:disabled{opacity:1}
 .mcard .in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}.mcard.up .in{transform:rotateY(180deg)}
 .mcard .back,.mcard .front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .mcard .back{background:linear-gradient(#6a43b3,#55319a);color:#fff;font:700 clamp(28px,5.5vh,64px)/1 Karantina,Rubik,sans-serif;box-shadow:inset 0 0 0 3px #ffffff38}.mcard .front::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 3px #2a142026;pointer-events:none}.mcard .front{background:var(--paper);color:var(--ink);transform:rotateY(180deg);line-height:1.1}
 .mtarget img{border-radius:12px;aspect-ratio:3/4;object-fit:cover}.mtarget em,.front em{font-style:normal;font-weight:700}.front em{padding:4px;font-size:clamp(14px,2.6vh,26px);overflow-wrap:anywhere;text-align:center}.front em+small{display:none}
 /* התמונה ממלאת את הקלף והשם עליה. בקלף רחב מאוד התמונה שלמה, באמצע */
-.mcard{container-type:size}.mcard .front:has(img){background:#3a2431}.mcard .front img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}.mcard .front img+small{position:absolute;z-index:1;inset:auto 0 0;padding:2px 3px 4px;background:#2a1420d9;color:#fff;font-size:clamp(11px,2.3vh,26px)}@container (min-aspect-ratio:3/2){.mcard .front img{object-fit:contain}}
+.mcard{container-type:size}.mcard .front:has(img){background:#3a2431}.mcard .front img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}.mcard .front img+small{position:absolute;z-index:1;inset:auto 0 0;padding:2px 3px 4px;background:#2a1420d9;color:#fff;font-size:clamp(11px,min(2.3vh,13cqw),26px)}@container (min-aspect-ratio:3/2){.mcard .front img{object-fit:contain}}
 .front i{font-style:normal;font-size:clamp(28px,6.4vh,68px);line-height:1.15}.front img{flex:1 1 0;min-height:0;max-width:96%;object-fit:contain}.front small{max-width:100%;padding:0 3px;font-size:clamp(11px,1.9vh,18px);font-weight:600;text-align:center}
 .n36 .front i,.n24 .front i{font-size:clamp(24px,4.8vh,52px)}
 .mcard.ok .front{background:#eef7df}.mcard.ok .front::before{box-shadow:inset 0 0 0 5px #4f9a1c}.mcard.ok .front::after{content:"✓";position:absolute;z-index:2;top:4px;inset-inline-end:4px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#3f7a17;color:#fff;font-weight:800;font-size:15px}.mcard.bad .front{background:#fde6e6}.mcard.bad .front::before{box-shadow:inset 0 0 0 6px var(--red)}.mcard.bad{animation:mshake .5s .25s}@keyframes mshake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
@@ -637,3 +637,9 @@ button.tile,.show .tile{box-shadow:0 5px 0 #2a142040}button.tile.on{box-shadow:0
 @media(max-width:560px){.mtop{flex-direction:column;flex-wrap:nowrap;min-height:126px;gap:4px}.mbar{flex:none;width:80%}.mtools{gap:6px}.mtools form{display:none}.mtools>button{flex:1 1 0;padding-inline:6px}.mplayers>div{padding:3px 8px;font-size:14px}.mplayers small{font-size:12px}.n36 .front small{display:none}}
 .mend{text-align:center}.mend h1{font-size:clamp(44px,8vw,96px)}.mend .rank small{display:block;font-size:16px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.mcard .in{transition:none}.mcard.bad{animation:none}}
+/* מסך נמוך: השחקנים בשורה אחת שגוללים בה, והלוח כולו נראה בזמן ההצצה */
+@media(max-height:600px){.mplayers{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none}.mplayers>div{flex:none}}
+@media(orientation:portrait) and (max-height:600px){.mplay .mtop{min-height:104px;padding-block:4px}.mboard{grid-auto-rows:minmax(44px,1fr);gap:4px}.mplay>.bar{padding-block:6px}.mtools{padding-bottom:8px}}
+@media(max-height:480px){.mtools form{display:none}}
+.mtop [data-mleft]{min-width:1.4em;font-size:24px;text-align:center;font-variant-numeric:tabular-nums}.mtarget:focus:not(:focus-visible),.mtop .ask:focus:not(:focus-visible){outline:0}
+@media(max-width:560px){.mbar{width:70%}.mtop [data-mleft]{position:absolute;inset-inline-end:14px}.mplay .mtop{position:relative}}

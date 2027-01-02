@@ -20,7 +20,7 @@
       chicken|תרנגולת|🐔
       penguin|פינגווין|🐧
       duck|ברווז|🦆
-      eagle|נשר|🦅
+      eagle|עיט|🦅
       owl|ינשוף|🦉
       horse|סוס|🐴
       bee|דבורה|🐝
@@ -80,7 +80,7 @@
       coconut-palm|דקל קוקוס
       date-palm|דקל תמרים
       bamboo|במבוק
-      reeds|סוף
+      reeds|קני סוף
       moss|טחב
       basil|בזיליקום
       bonsai|בונסאי
@@ -118,7 +118,6 @@
       papaya|פפאיה
       lychee|ליצ'י
       prickly-pear|סברס
-      pomelo|פומלה
       raspberry|פטל
       blackberry|פטל שחור
       quince|חבוש
@@ -225,7 +224,7 @@
       glider|דאון
       hot-air-balloon|כדור פורח
       airship|ספינת אוויר
-      rocket|חללית
+      rocket|רקטה
       space-shuttle|מעבורת חלל
       drone|רחפן
       race-car|מכונית מרוץ
@@ -237,7 +236,6 @@
       guitar|גיטרה
       electric-guitar|גיטרה חשמלית
       bass-guitar|גיטרת בס
-      ukulele|יוקולילי
       oud|עוד
       mandolin|מנדולינה
       balalaika|בלליקה

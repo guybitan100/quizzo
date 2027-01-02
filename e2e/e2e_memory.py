@@ -38,18 +38,32 @@ async def main():
     s=await x.inner_text('.mend');assert 'איתי <b> במקום הראשון' in s and '6 נקודות' in s and await st(x) is None,s;await x.screenshot(path='/tmp/mem_end.png')
     await x.click('[data-do=memShow]');assert await x.locator('.mcard.up').count()==6;await x.click('.mtop [data-do=memShow]');await x.click('.mend [data-do=memGo]');await x.wait_for_selector('[data-do=memHide]')
     # יציאה והתחלה מחדש דורשות שתי לחיצות, והמשחק נשמר
-    await x.click('[data-do=memOut]');await x.wait_for_timeout(300);assert await x.query_selector('.mplay');await x.click('[data-do=memOut]');await x.wait_for_selector('[data-do=memBack]');await x.dblclick('[data-do=memDrop]');assert not await x.query_selector('[data-do=memBack]');print('ok game',flush=True)
+    await x.wait_for_timeout(720);await x.click('[data-do=memOut]');await x.wait_for_timeout(300);assert await x.query_selector('.mplay');await x.click('[data-do=memOut]');await x.wait_for_selector('[data-do=memBack]');await x.wait_for_timeout(720);await x.dblclick('[data-do=memDrop]');assert not await x.query_selector('[data-do=memBack]');print('ok game',flush=True)
     # כולם נפסלו. תור נוסף. הצצה שנגמרת לבד
     x=await pg(390,844,{**C,'max':1,'peek':5,'names':['']});await x.click('[data-do=memGo]');await x.wait_for_selector('.mbar');await x.click('[data-do=memHide]');await turn(x,False);await x.wait_for_selector('text=נגמרו הניסיונות')
     x=await pg(390,844,{**C,'peek':5,'extra':True});await x.click('[data-do=memGo]');await x.wait_for_timeout(3000);assert await x.query_selector('[data-do=memHide]');await ready(x);await turn(x);await ready(x);assert (await st(x))['turn']==0;print('ok rules',flush=True)
     # הגדרות: שחקנים, טעויות, ורמה שאין לה מספיק תמונות
     x=await pg(390,844)
+    await x.wait_for_timeout(720)
     for _ in range(6):await x.click('[data-do=memMore]')
-    assert not await x.query_selector('[data-do=memMore]') and await x.locator('[data-mem]').count()==8;await x.fill('#mn7','דנה');await x.click('[data-do=memLess][data-i="0"]');assert await x.input_value('#mn6')=='דנה'
+    assert not await x.query_selector('[data-do=memMore]') and await x.locator('[data-mem]').count()==8;await x.fill('#mn7','דנה');await x.click('[data-do=memLess][data-i="0"]');z=await x.input_value('#mn6');assert z=='דנה',z
     await x.click('[data-do=memMax][data-v="10"]');await x.click('[data-do=memMax][data-by="1"]');assert await x.inner_text('.steps output')=='11';await x.click('[data-do=memSize][data-v="36"]');m=await x.evaluate("Object.keys(Memory.TOPICS).map(k=>[k,Memory.ready(k).length])")
     for k,n in m:
       await x.click(f'[data-do=memTopic][data-v={k}]');assert await x.is_disabled('[data-do=memSize][data-v="36"]')==(n<36),k;assert int((await x.get_attribute('[data-do=memSize][aria-pressed=true]','data-v')))<=n
     await x.evaluate('localStorage["mi:memgame"]=\'{"cards":[1]}\'');await x.reload();await x.click('[data-do=setup]');await x.click('[data-do=memory]');assert not await x.query_selector('[data-do=memBack]');print('ok setup',flush=True)
+    # יציאה או רענון באמצע היפוך או חלוקה לא מוחקים את התור ואת המשחק
+    x=await pg(cfg={**C,'topic':'fruits','peek':0});await x.click('[data-do=memGo]');await ready(x);assert 'מצאו את' in await x.inner_text('#say') and await x.evaluate("document.activeElement.className")=='mtarget'
+    i=await where(x,False);await x.click(f'[data-do=memPick][data-i="{i}"]');await x.reload();await x.click('[data-do=setup]');await x.click('[data-do=memory]');await x.click('[data-do=memBack]');await ready(x);g=await st(x);assert g['players'][0]['miss']==1 and g['turn']==1,g
+    await x.wait_for_timeout(720);await x.click('[data-do=memOut]');await x.click('[data-do=memOut]');await x.wait_for_selector('[data-do=memBack]');await x.wait_for_timeout(720);await x.click('[data-do=memGo]');await x.wait_for_timeout(300);assert await x.query_selector('.mem') and 'יימחק' in await x.inner_text('#toast');await x.click('[data-do=memBack]');await ready(x)
+    x=await pg(cfg={**C,'topic':'fruits'})
+    async def slow(r):await asyncio.sleep(3);await r.continue_()
+    await x.context.route('**/memory/**',slow);await x.click('[data-do=memGo]');await x.wait_for_selector('text=מחלקים');await x.wait_for_timeout(720);await x.click('[data-do=memOut]');await x.click('[data-do=memOut]');await x.wait_for_selector('[data-do=memBack]')
+    # לחיצה כפולה במסך הסיום לא עוברת שני מסכים
+    for w,h in((320,568),(390,844),(1280,720)):
+      for name in('.mend [data-do=memory]','.bar [data-do=memOut]'):
+        x=await pg(w,h,{**C,'max':1,'peek':0,'names':['']});await x.click('[data-do=memGo]');await ready(x);await turn(x,False);await x.wait_for_selector('.mend');await x.wait_for_timeout(900);r=await (await x.query_selector(name)).bounding_box();X,Y=r['x']+r['width']/2,r['y']+r['height']/2
+        await x.mouse.click(X,Y);await x.wait_for_timeout(200);await x.mouse.click(X,Y);await x.wait_for_timeout(300);assert await x.query_selector('.setup.mem'),(w,name);await x.context.close()
+    print('ok safe',flush=True)
     # תמונות: נטענות לפני ההצצה, ותמונה חסרה מתחלפת בשם
     x=await pg(390,844,{**C,'topic':'fruits','size':36});bad=[];x.on('response',lambda r:bad.append(r.url) if r.status!=200 else None);await x.click('[data-do=memGo]');await x.wait_for_selector('[data-do=memHide]');assert await x.evaluate("[...document.querySelectorAll('.front img')].filter(i=>i.complete&&i.naturalWidth).length")==36 and not bad,bad
     x=await pg(1280,720,{**C,'topic':'music','size':12});await x.context.route('**/memory/**',lambda r:r.abort());await x.click('[data-do=memGo]');await x.wait_for_selector('[data-do=memHide]');assert await x.locator('.front em').count()==12 and not await x.query_selector('.front img');await x.click('[data-do=memHide]');await turn(x);await ready(x);print('ok pictures',flush=True)
