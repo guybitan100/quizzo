@@ -1,10 +1,10 @@
 const test = require('node:test'), assert = require('node:assert/strict'), M = require('../public/memory.js');
-test('זיכרון: בכל נושא 36 קלפים שונים לפחות, ולכל קלף תמונה או אימוג\'י', () => {
+test('זיכרון: בכל נושא 36 קלפים שונים לפחות, ולכל קלף תמונה משלו', () => {
   const fs = require('node:fs'), path = require('node:path'), dir = path.join(__dirname, '../public/memory'), crypto = require('node:crypto'); assert.equal(Object.keys(M.TOPICS).length, 6);
   for (const [k, t] of Object.entries(M.TOPICS)) {
     assert.ok(t.items.length >= 36, k); for (const f of ['id', 'name']) assert.equal(new Set(t.items.map(x => x[f])).size, t.items.length, k + f); assert.ok(t.items.every(x => /^[a-z-]+$/.test(x.id) && /^[א-ת' ]{2,17}$/.test(x.name)), k);
-    if (!t.pics) { assert.equal(new Set(t.items.map(x => x.e)).size, t.items.length, k); assert.ok(t.items.every(x => x.e), k); continue; }
     const files = fs.readdirSync(path.join(dir, k)); assert.deepEqual(files.sort(), t.items.map(x => x.id + '.webp').sort(), k); assert.equal(new Set(files.map(f => crypto.createHash('sha1').update(fs.readFileSync(path.join(dir, k, f))).digest('hex'))).size, files.length, k);
+    for (const x of t.items) assert.equal(M.art(`${t.icon} ${x.name}`), `memory/${k}/${x.id}.webp`);
   }
 });
 test('זיכרון: ניחוש נכון, טעות, פסילה ודילוג על מי שנפסל', () => {
@@ -25,4 +25,10 @@ test('זיכרון: הגדרות פגומות מהדפדפן, ורמה שאין 
   for (const bad of [null, 5, 'x', { topic: '__proto__', size: 7, max: 99, peek: 3, names: 'x' }]) { const c = M.clean(bad); assert.equal(c.topic, 'animals'); assert.equal(c.size, 12); assert.equal(c.max, 3); assert.equal(c.peek, 10); assert.equal(c.names.length, 2); }
   for (const k of Object.keys(M.TOPICS)) assert.ok(M.fits(k, M.clean({ topic: k, size: 36 }).size)); assert.equal(M.clean({ names: Array(20).fill('א') }).names.length, 8);
   const s = M.start({ size: 6, peek: 0 }); for (let i = 0; i < 20; i++) { const t = s.target; M.draw(s); assert.notEqual(s.target, t); }
+});
+test('מה שונה, כיתות א עד ג: מאה חידות מאוירות לכל כיתה, וארבעה איורים שונים בכל חידה', () => {
+  const art = require('../bank.json').filter(q => q.text.includes('🔎')), { leadMs } = require('../public/engine.js');
+  for (const g of [1, 2, 3]) assert.equal(art.filter(q => q.grade === g).length, 100); assert.equal(art.length, 300);
+  for (const q of art) { assert.equal(q.subject, 'odd'); const l = q.options.map(M.art); assert.ok(l.every(Boolean) && new Set(l).size === 4, q.text); assert.ok(q.explain.startsWith(q.options[q.correct].replace(/^\S+ /, '') + ': '), q.text); }
+  for (const o of ['🐾 אין כזה', '🐶 כלב', 'כלב', '', '🐾']) assert.equal(M.art(o), ''); assert.equal(leadMs('איזה?', []), leadMs('איזה? 🔎 ' + 'א'.repeat(90), []), 'השמות לא מאריכים את ההמתנה');
 });

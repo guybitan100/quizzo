@@ -294,8 +294,8 @@ let bankLoad = null;
 const loadBank = () => bankLoad ??= cloud && cloud.questions().then(rows => {
   const good = rows.flatMap(({ typed, ...r }) => { const q = { ...r, type: 'choice', ...(typed && { typed }) }; try { if (!SUBJ[q.subject] || !Number.isInteger(q.grade)) return []; validateQuiz({ title: 'x', questions: [q] }); return [q]; } catch { return []; } });
   if (!good.length) return;
-  // שאלות "מה שונה", בכל רמה בנפרד, וגם גאוגרפיה והנדסה: המסד קובע אם לפחות חצי מהן כבר שם. אחרת מציגים את אלה שמצורפות לאתר.
-  const kind = q => q.subject === 'odd' ? q.grade : q.topic === 'מה שונה מספרית' ? 'math' : ['geography', 'geometry'].includes(q.subject) ? q.subject : 0, count = (list, k) => list.filter(q => kind(q) === k).length, own = window.DEMO_BANK;
+  // שאלות "מה שונה", בכל רמה בנפרד, וגם גאוגרפיה, הנדסה וחידות עם איורים (🔎): המסד קובע אם לפחות חצי מהן כבר שם. אחרת מציגים את אלה שמצורפות לאתר.
+  const kind = q => q.subject === 'odd' ? (q.text.includes('🔎') ? 'art' : '') + q.grade : q.topic === 'מה שונה מספרית' ? 'math' : ['geography', 'geometry'].includes(q.subject) ? q.subject : 0, count = (list, k) => list.filter(q => kind(q) === k).length, own = window.DEMO_BANK;
   const old = new Set(own.map(kind).filter(k => k && count(good, k) * 2 < count(own, k)));
   // סדרה חדשה שנמצאת בגרסת האתר אבל עוד לא יובאה למסד נשארת זמינה; סדרה שכבר במסד נשלטת רק משם.
   const fromDb = new Set(good.filter(q => q.subject === 'media').map(q => q.topic)), missingShows = new Set(own.filter(q => q.subject === 'media' && q.topic && !fromDb.has(q.topic)).map(q => q.topic));
@@ -415,8 +415,11 @@ addEventListener('pagehide', () => { for (const id of [...waiting.keys()]) flush
 addEventListener('storage', e => { if (LOCAL() && e.key === 'mi:quizzes') { reread(); if (screen === 'setup') draw(); } if (cloud && e.key === 'mi:cloud') { const had = !!draft; if (seatMoved()) { if (inAs) loadCloud(); if (had && !draft && screen === 'edit') { go('setup'); toast('החשבון הוחלף בלשונית אחרת, ולכן העריכה נסגרה'); } else if (['setup', 'account'].includes(screen)) draw(); } } }); // כניסה או יציאה בלשונית אחרת
 /* ב״מה שונה״ האיורים הם עיקר השאלה: מפרידים אותם מהכיתוב, גם אם זו סדרת צורות. */
 const visual = q => q.type === 'choice' && q.options?.length === 4 && q.options.every(o => /^[^\p{L}\p{N}\s]+(?:\s|$)/u.test(o));
+/* שאלה שלכל תשובה בה יש איור ממשחק הזיכרון. השמות שאחרי 🔎 מבדילים בין שאלות במאגר, ולא מוצגים ולא מוקראים */
+const artful = q => visual(q) && q.options.every(o => Memory.art(o)), plain = (q, o) => artful(q) ? o.replace(/^\S+ /, '') : o, bareText = q => q.text.replace(/\s*🔎.*$/u, '');
 const visualAnswer = (q, o) => {
   if (!visual(q)) return esc(o);
+  if (artful(q)) return `<img class="odd-pic" src="${esc(Memory.art(o))}" alt="" draggable="false"><span class="odd-label">${esc(plain(q, o))}</span>`;
   const [glyph, ...rest] = o.split(/\s+/u), label = rest.join(' '), count = Intl.Segmenter ? [...new Intl.Segmenter('he', { granularity: 'grapheme' }).segment(glyph)].length : [...glyph].length;
   return `<span class="odd-art${count > 1 ? ' sequence' : ''}" dir="ltr" aria-hidden="true">${esc(glyph)}</span>${label ? `<span class="odd-label" aria-hidden="true">${esc(label)}</span>` : ''}<span class="sr">${esc(o)}</span>`;
 };
@@ -426,7 +429,7 @@ const askText = t => !mixed(t) ? esc(t) : t.split('\n').map(line => {
   let m = /^(.*[א-ת][:?!.]\s)([^א-ת]*[A-Za-z][^א-ת]*)$/.exec(line); if (m) return esc(m[1]) + ltr(m[2]);
   m = /^([^א-ת]*[A-Za-z][^א-ת]*[^א-ת\s])(\s+[א-ת].*)?$/.exec(line); return m ? ltr(m[1]) + esc(m[2] || '') : esc(line);
 }).join('\n');
-const head = q => (q.points === 2 ? '<p class="dbl">ניקוד כפול</p>' : '') + (q.image && !(q.type === 'pin' && view && ['active', 'reveal'].includes(view.phase)) ? `<img class="pic" src="${esc(pic(q.image))}" alt="">` : '') + (q.emoji ? `<div class="emo">${esc(q.emoji)}</div>` : '') + `<p class="ask" dir="${mixed(q.text) ? 'rtl' : 'auto'}">${askText(q.type === 'tf' ? q.text.replace(/ (?=התשובה: )/, '\n') : visual(q) ? q.text.replace(/(?:\s+[^\p{L}\p{N}\s]+){4}$/u, '') : q.text)}</p>`;
+const head = q => (q.points === 2 ? '<p class="dbl">ניקוד כפול</p>' : '') + (q.image && !(q.type === 'pin' && view && ['active', 'reveal'].includes(view.phase)) ? `<img class="pic" src="${esc(pic(q.image))}" alt="">` : '') + (q.emoji ? `<div class="emo">${esc(q.emoji)}</div>` : '') + `<p class="ask" dir="${mixed(q.text) ? 'rtl' : 'auto'}">${askText(q.type === 'tf' ? q.text.replace(/ (?=התשובה: )/, '\n') : visual(q) ? bareText(q).replace(/(?:\s+[^\p{L}\p{N}\s]+){4}$/u, '') : bareText(q))}</p>`;
 const goalBar = (g, label = 'תשובות נכונות של כולנו יחד') => g.now === null ? '' : `<div class="goal"><span>${label}: ${g.now}%</span><div><i style="width:${g.now}%"></i></div></div>`;
 /* בנכון או לא נכון התשובה האמיתית כתובה בתחילת ההסבר (ראו styled), והיא מוצגת בשורה גדולה משלה */
 const TRUE = /^(התשובה הנכונה:) (.+?)\.(?: ([^]*))?$/;
@@ -440,7 +443,7 @@ const pinpic = (q, { tap, at, spot, pins = [] }) => `<${tap ? 'button type="butt
 const aimAt = (e, b, old) => { if (e.key || e.detail === 0) { const p = old || { x: .5, y: .5 }, d = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, -.03], ArrowDown: [0, .03] }[e.key] || [0, 0], c = n => Math.min(1, Math.max(0, n)); return { x: c(p.x + d[0]), y: c(p.y + d[1]) }; } const r = b.querySelector('img').getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; };
 const num = n => Number(n).toLocaleString('he-IL', { maximumFractionDigits: 6 }), writes = q => q.type === 'typed' || q.type === 'number', isRight = (q, i) => Array.isArray(q.correct) ? q.correct.includes(i) : q.correct === i;
 /* התשובה הנכונה כטקסט, אחרי החשיפה */
-const truth = q => free(q) || q.type === 'pin' ? '' : q.type === 'order' ? q.solution.join(', ') : q.type === 'typed' ? q.solution[0] : q.type === 'number' ? num(q.correct) : q.type === 'multi' ? q.correct.map(i => q.options[i]).join(', ') : q.options[q.correct];
+const truth = q => free(q) || q.type === 'pin' ? '' : q.type === 'order' ? q.solution.join(', ') : q.type === 'typed' ? q.solution[0] : q.type === 'number' ? num(q.correct) : q.type === 'multi' ? q.correct.map(i => q.options[i]).join(', ') : plain(q, q.options[q.correct]);
 const teamRank = v => `<div class="rank teams">${v.teams.map(t => `<div class="t${t.i}"><b class="num">${t.place}</b><span>${esc(t.name)}<small>${t.n === 1 ? 'משתתף אחד' : t.n + ' משתתפים'}</small></span><span>${t.score}</span></div>`).join('')}</div>`;
 const emotes = v => v.settings.emotes && v.me.status === 'in' ? `<div class="emotes" role="group" aria-label="תגובה למסך הגדול">${EMOTES.map((e, i) => `<button data-do="emote" data-i="${i}" aria-label="${['כל הכבוד', 'מצחיק', 'וואו', 'אהבתי'][i]}">${e}</button>`).join('')}</div>` : '';
 
@@ -526,11 +529,11 @@ const soloEnd = d => `<div class="phone solo-end"><div class="mid">${fruit(d.sco
 let mem = null, memcfg = Memory.clean(store.get('memory', {})), memShow = false;
 const memKeep = () => store.set('memory', memcfg), memSave = () => store.set('memgame', mem && mem.phase !== 'over' ? { ...mem, until: 0, wait: undefined } : null), memPts = n => n === 1 ? 'נקודה אחת' : n + ' נקודות';
 /* משחק שנעצר באמצע, גם אחרי רענון. שמירה פגומה נמחקת */
-const memKept = () => { const g = store.get('memgame', null); try { if (g && ['peek', 'play', 'busy'].includes(g.phase) && Number.isInteger(g.max) && (g.phase !== 'busy' || g.flash) && Memory.LEVELS.includes(g.cards.length) && g.cards.every(c => typeof c.name === 'string' && typeof c.e === 'string' && /^\w*$/.test(c.pic) && /^[a-z-]+$/.test(c.id)) && g.cards.some(c => c.id === g.target) && g.players.length && g.players[g.turn] && g.players.every(p => typeof p.name === 'string' && Number.isInteger(p.score) && Number.isInteger(p.miss)) && Object.hasOwn(Memory.TOPICS, g.topic)) return g; } catch { } return null; };
-const memUrl = (m, c) => `memory/${m.topic}/${c.id}.${c.pic}`, memBad = new Set(); // תמונה שלא נטענה, למשל בלי רשת, מתחלפת בשם
-const memArt = c => !c.pic ? `<i>${esc(c.e)}</i>` : memBad.has(memUrl(mem, c)) ? `<em>${esc(c.name)}</em>` : `<img src="${esc(memUrl(mem, c))}" alt="" draggable="false">`;
+const memKept = () => { const g = store.get('memgame', null); try { if (g && ['peek', 'play', 'busy'].includes(g.phase) && Number.isInteger(g.max) && (g.phase !== 'busy' || g.flash) && Memory.LEVELS.includes(g.cards.length) && g.cards.every(c => typeof c.name === 'string' && /^[a-z-]+$/.test(c.id)) && g.cards.some(c => c.id === g.target) && g.players.length && g.players[g.turn] && g.players.every(p => typeof p.name === 'string' && Number.isInteger(p.score) && Number.isInteger(p.miss)) && Object.hasOwn(Memory.TOPICS, g.topic)) return g; } catch { } return null; };
+const memUrl = (m, c) => `memory/${m.topic}/${c.id}.webp`, memBad = new Set(); // תמונה שלא נטענה, למשל בלי רשת, מתחלפת בשם
+const memArt = c => memBad.has(memUrl(mem, c)) ? `<em>${esc(c.name)}</em>` : `<img src="${esc(memUrl(mem, c))}" alt="" draggable="false">`;
 /* התמונות נטענות לפני שההצצה מתחילה, כדי שהשניות לא ייגמרו על קלפים ריקים. מחכים 8 שניות לכל היותר */
-const memLoad = m => { let late = false; const left = new Set(), all = Promise.all(m.cards.filter(c => c.pic).map(c => new Promise(ok => { const i = new Image(), u = memUrl(m, c), end = bad => { left.delete(u); bad ? memBad.add(u) : memBad.delete(u); ok(); if (late && mem === m) draw(); }; left.add(u); i.onload = () => end(false); i.onerror = () => end(true); i.src = u; })));
+const memLoad = m => { let late = false; const left = new Set(), all = Promise.all(m.cards.map(c => new Promise(ok => { const i = new Image(), u = memUrl(m, c), end = bad => { left.delete(u); bad ? memBad.add(u) : memBad.delete(u); ok(); if (late && mem === m) draw(); }; left.add(u); i.onload = () => end(false); i.onerror = () => end(true); i.src = u; })));
   return Promise.race([all, new Promise(ok => setTimeout(() => { late = true; for (const u of left) memBad.add(u); ok(); }, 8000))]); }; // מה שלא הגיע בזמן מוצג בשם, ומתחלף בתמונה כשהיא מגיעה
 const memPeekName = n => n === -1 ? 'עד שמסתירים' : n ? n + ' שניות' : 'בלי הצצה';
 const memCards = m => `<div class="mboard n${m.cards.length}">${m.cards.map((c, i) => { const f = m.flash?.i === i && m.flash, up = !m.wait && (c.open || f || m.phase === 'peek' || m.phase === 'over'); return `<button class="mcard ${up ? 'up' : ''} ${f && !f.ok ? 'bad' : c.open ? 'ok' : ''}" data-do="memPick" data-i="${i}" ${c.open || m.phase === 'over' ? 'disabled' : ''} aria-label="קלף ${i + 1}${up ? ', ' + esc(c.name) : ''}"><span class="in" aria-hidden="true"><b class="back">${i + 1}</b><span class="front">${memArt(c)}<small>${esc(c.name)}</small></span></span></button>`; }).join('')}</div>`;
@@ -576,7 +579,7 @@ const S = {
     const done = d.pick != null, show = done && !d.test, n = d.total - d.list.length;
     return `<div class="phone"><header class="top"><span class="grow">${SUBJ[q.subject]}${q.again ? ', ניסיון נוסף' : ''}</span><span>${d.test ? `שאלה ${n + 1} מתוך ${d.total}` : `נשארו ${d.list.length}`}</span><button class="small link" data-do="soloOut">יציאה</button></header><div class="clock"><i style="width:${100 * (d.test ? n : d.known) / d.total}%"></i></div>${head(q)}
       <div class="tiles ${visual(q) ? 'visual-odd' : ''}">${q.options.map((o, i) => `<button class="tile t${i} ${show ? i === q.correct ? 'on' : 'dim' : d.test && d.pick === i ? 'on' : ''}" data-do="try" data-i="${i}" ${d.test ? `aria-pressed="${d.pick === i}"` : ''} ${show ? 'disabled style="opacity:1"' : ''}>${mark(i)}<span dir="auto">${visualAnswer(q, o)}</span></button>`).join('')}</div>
-      ${show ? `<p class="ask">${d.pick === q.correct ? 'נכון!' : `התשובה היא <bdi>${esc(q.options[q.correct])}</bdi>`}</p>${about(q)}<button class="go" data-do="more">הלאה</button>` : `<div class="row" style="justify-content:center">${hearRow(q)}${speakRow()}</div>${d.test ? `<button class="go" data-do="more" ${done ? '' : 'disabled'}>${d.list.length > 1 ? 'לשאלה הבאה' : 'לציון שלי'}</button>` : ''}`}</div>`; },
+      ${show ? `<p class="ask">${d.pick === q.correct ? 'נכון!' : `התשובה היא <bdi>${esc(plain(q, q.options[q.correct]))}</bdi>`}</p>${about(q)}<button class="go" data-do="more">הלאה</button>` : `<div class="row" style="justify-content:center">${hearRow(q)}${speakRow()}</div>${d.test ? `<button class="go" data-do="more" ${done ? '' : 'disabled'}>${d.list.length > 1 ? 'לשאלה הבאה' : 'לציון שלי'}</button>` : ''}`}</div>`; },
   login: () => `<div class="home"><form class="in" data-form="login"><h1 class="sub">כניסת מארח</h1><label for="pw">סיסמת המארח</label><input id="pw" type="password" autocomplete="current-password" required><p class="muted">הסיסמה מופיעה בחלון שבו הופעל השרת.</p><button class="go">כניסה</button><button type="button" class="link" data-do="home">חזרה</button></form><div class="stall">${[5, 6, 7].map(f => fruit(f)).join('')}</div></div>`,
   setup: () => { const list = all(), sel = picked(); return `<div class="setup"><div class="row"><h1 class="grow">פתיחת משחק</h1><button class="link" data-do="home">חזרה</button></div>
       ${myDraft() ? '<div class="note row"><span class="grow">יש חידון שלא נשמר. הטקסט שמור, ואת התמונות צריך להעלות שוב.</span><button class="go" data-do="resume">המשך עריכה</button><button data-do="forget">מחיקת הטיוטה</button></div>' : ''}
@@ -738,7 +741,7 @@ const hearRow = (q, big) => voiced(q) ? `<button type="button" class="small ${bi
 const say = (q, off = [], more) => {
   if (!SAYS || !q) return; if (!more) hush();
   const live = voiced(q);
-  for (const t of [...(more ? [] : [q.text]), ...(live ? [] : q.options || []).filter((_, i) => !off.includes(i) && !q.off?.includes(i))]) { const u = new SpeechSynthesisUtterance(t.replace(/_{2,}/g, ', ')); u.lang = /[א-ת]/.test(t) || !/[a-z]/i.test(t) ? 'he-IL' : 'en-US'; u.rate = .95; speechSynthesis.speak(u); }
+  for (const t of [...(more ? [] : [bareText(q)]), ...(live ? [] : q.options || []).filter((_, i) => !off.includes(i) && !q.off?.includes(i)).map(o => plain(q, o))]) { const u = new SpeechSynthesisUtterance(t.replace(/_{2,}/g, ', ')); u.lang = /[א-ת]/.test(t) || !/[a-z]/i.test(t) ? 'he-IL' : 'en-US'; u.rate = .95; speechSynthesis.speak(u); }
   if (live) playWords(wordsOf(q, off));
 };
 /* יש מכשירים בלי קול עברי. הרשימה נטענת לפעמים באיחור, ולכן רשימה ריקה לא נחשבת */
@@ -848,7 +851,7 @@ let lock = null; const awake = async on => { try { if (on && !lock && document.v
 document.addEventListener('visibilitychange', () => { if (view && view.phase !== 'ended' || mem && mem.phase !== 'over') awake(true); });
 /* מה שקורה פעם אחת כשנכנסים לשלב חדש */
 function moment(v) {
-  const q = v.q, say = { ready: q && `${count(v)}. ${q.text}`, reveal: v.phase === 'reveal' && (v.me?.last?.ok ? 'נכון!' : truth(q) ? 'התשובה הנכונה: ' + truth(q) : ''), second: 'סיבוב שני', ended: 'המשחק הסתיים' }[v.phase]; if (say) document.getElementById('say').textContent = say;
+  const q = v.q, say = { ready: q && `${count(v)}. ${bareText(q)}`, reveal: v.phase === 'reveal' && (v.me?.last?.ok ? 'נכון!' : truth(q) ? 'התשובה הנכונה: ' + truth(q) : ''), second: 'סיבוב שני', ended: 'המשחק הסתיים' }[v.phase]; if (say) document.getElementById('say').textContent = say;
   awake(v.phase !== 'ended');
   if (v.role === 'player') { if (v.phase === 'reveal' && v.me.last?.ok) { burst(70, .4); buzz([30, 40, 60]); } if (v.phase === 'active') buzz(25); if (v.phase === 'ended' && (v.quest ? v.quest.stars >= v.quest.target : v.me.place <= 3) && !v.survey) burst(140, .4); }
   else if (v.phase === 'ended' && !v.survey && !v.remote) { const s = step; setTimeout(() => { if (step === s) { burst(180, .3); beep([[784, 0, .15], [1047, .13, .5]]); } }, calm.matches ? 0 : 2100); }
@@ -984,7 +987,7 @@ const memLook = () => { const t = mem.cards.find(c => c.id === mem.target); retu
 /* הכפתור או הקלף שהיה עליו המיקוד נעלם: המקלדת וקורא המסך ממשיכים מהתמונה שמחפשים */
 const memFocus = () => { if (document.activeElement && document.activeElement !== document.body && !document.activeElement.disabled) return; const t = app.querySelector('.mtarget,.mend h1,.mtop .ask'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
 /* ms: 0 מחכה ללחיצה. הטיימר שייך למשחק ולהצצה שפתחו אותו, ולא נוגע במשחק חדש */
-app.addEventListener('error', e => { const c = mem && e.target.tagName === 'IMG' && mem.cards.find(c => c.pic && e.target.getAttribute('src') === memUrl(mem, c)); if (c) { memBad.add(memUrl(mem, c)); draw(); } }, true);
+app.addEventListener('error', e => { const c = mem && e.target.tagName === 'IMG' && mem.cards.find(c => e.target.getAttribute('src') === memUrl(mem, c)); if (c) { memBad.add(memUrl(mem, c)); draw(); } else if (e.target.className === 'odd-pic') e.target.hidden = true; }, true); // איור שלא נטען: השם שמתחתיו נשאר
 const memPeek = (ms, quick) => { const m = mem, id = m.peekId = (m.peekId || 0) + 1; Object.assign(m, { phase: 'peek', quick, span: ms, until: ms ? Date.now() + ms : 0 }); draw(); memFocus(); if (ms) setTimeout(() => { if (mem === m && m.peekId === id && m.phase === 'peek') memHide(); }, ms); };
 const memHide = () => { if (mem?.phase !== 'peek') return; mem.phase = 'play'; mem.peekId++; memSave(); draw(); memFocus(); memSay(memLook()); };
 const memBegin = async m => { leaveAll(); mem = m; memShow = false; awake(true); m.wait = true; if (m.phase === 'busy') { Memory.settle(m); } memSave(); if (m.phase === 'over') { delete m.wait; awake(false); return go('memplay'); } go('memplay'); await memLoad(m); if (mem !== m) return; delete m.wait; if (m.phase === 'peek' && !m.quick) memPeek(m.peek > 0 ? m.peek * 1000 : 0, false); else { m.phase = 'play'; draw(); memFocus(); memSay(memLook()); } memSave(); };

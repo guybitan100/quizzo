@@ -1,46 +1,110 @@
 /* משחק הזיכרון: הקלפים והחוקים, בלי מסך ובלי שעון. רץ גם בבדיקות ב-Node.
-   כל קלף: מזהה, שם, ואימוג'י. בנושא עם pics התמונה של כל קלף היא memory/<נושא>/<מזהה>.webp */
+   כל קלף: מזהה ושם, והתמונה שלו היא memory/<נושא>/<מזהה>.webp.
+   הסמל (icon) של הנושא מסמן תשובה מאוירת ב"מה שונה?": "🐾 קיפוד" מוצג כתמונה של הקיפוד (ראו art ו-bank/odd_art.js) */
 (function (root, make) { const M = make(); if (typeof module === 'object' && module.exports) module.exports = M; else root.Memory = M; })(typeof self === 'undefined' ? this : self, () => {
-  const list = s => s.trim().split(/\s*\n\s*/).map(l => { const [id, name, e] = l.split('|'); return { id, name, e: e || '' }; });
+  const list = s => s.trim().split(/\s*\n\s*/).map(l => { const [id, name] = l.split('|'); return { id, name }; });
   const TOPICS = {
-    animals: { name: 'בעלי חיים', items: list(`
-      dog|כלב|🐶
-      cat|חתול|🐱
-      mouse|עכבר|🐭
-      rabbit|ארנב|🐰
-      fox|שועל|🦊
-      bear|דוב|🐻
-      panda|פנדה|🐼
-      koala|קואלה|🐨
-      tiger|טיגריס|🐯
-      lion|אריה|🦁
-      cow|פרה|🐮
-      frog|צפרדע|🐸
-      monkey|קוף|🐵
-      chicken|תרנגולת|🐔
-      penguin|פינגווין|🐧
-      duck|ברווז|🦆
-      eagle|עיט|🦅
-      owl|ינשוף|🦉
-      horse|סוס|🐴
-      bee|דבורה|🐝
-      butterfly|פרפר|🦋
-      snail|חילזון|🐌
-      ladybug|חיפושית|🐞
-      turtle|צב|🐢
-      snake|נחש|🐍
-      octopus|תמנון|🐙
-      crab|סרטן|🦀
-      dolphin|דולפין|🐬
-      shark|כריש|🦈
-      crocodile|תנין|🐊
-      zebra|זברה|🦓
-      elephant|פיל|🐘
-      giraffe|ג'ירפה|🦒
-      camel|גמל|🐪
-      sheep|כבשה|🐑
-      parrot|תוכי|🦜`) },
-    plants: { name: 'צומח', pics: true, items: list(`
+    animals: { name: 'בעלי חיים', icon: '🐾', items: list(`
+      goldfish|דג זהב
+      peacock|טווס
+      cat|חתול
+      rooster|תרנגול
+      horse|סוס
+      cow|פרה
+      snake|נחש
+      fox|שועל
+      dog|כלב
+      lion|אריה
+      sea-turtle|צב ים
+      penguin|פינגווין
+      butterfly|פרפר
+      frog|צפרדע
+      rabbit|ארנב
+      owl|ינשוף
+      dolphin|דולפין
+      panda|פנדה
+      giraffe|ג'ירפה
+      elephant|פיל
+      chameleon|זיקית
+      polar-bear|דוב קוטב
+      whale|לווייתן
+      squirrel|סנאי
+      hedgehog|קיפוד
+      flamingo|פלמינגו
+      monkey|קוף
+      zebra|זברה
+      octopus|תמנון
+      koala|קואלה
+      parrot|תוכי
+      red-panda|פנדה אדומה
+      dragonfly|שפירית
+      ladybug|פרת משה רבנו
+      bee|דבורה
+      starfish|כוכב ים
+      seal|כלב ים
+      shark|כריש
+      crab|סרטן
+      jellyfish|מדוזה
+      seahorse|סוסון ים
+      ostrich|יען
+      dove|יונה
+      hummingbird|יונק דבש
+      swan|ברבור
+      eagle|עיט
+      duckling|ברווזון
+      goose|אווז
+      goat|עז
+      donkey|חמור
+      sheep|כבשה
+      camel|גמל
+      sloth|עצלן
+      crocodile|תנין
+      rhino|קרנף
+      hippo|היפופוטם
+      kangaroo|קנגורו
+      deer|אייל
+      tiger|טיגריס
+      wolf|זאב
+      bear|דוב
+      chick|אפרוח
+      firefly|גחלילית
+      bat|עטלף
+      ant|נמלה
+      snail|חילזון
+      walrus|ניבתן
+      clam|צדפה
+      lobster|לובסטר
+      squid|דיונון
+      manta|טריגון
+      grasshopper|חגב
+      gecko|שממית
+      iguana|איגואנה
+      axolotl|אקסולוטל
+      kiwi-bird|קיווי
+      stork|חסידה
+      crow|עורב
+      woodpecker|נקר
+      pelican|שקנאי
+      toucan|טוקאן
+      falcon|בז
+      meerkat|סוריקטה
+      anteater|דוב נמלים
+      jaguar|יגואר
+      wildebeest|גנו
+      orangutan|אורנגאוטן
+      gorilla|גורילה
+      lemur|למור
+      cheetah|ברדלס
+      bison|ביזון
+      alpaca|אלפקה
+      mouse|עכבר
+      hamster|אוגר
+      beaver|בונה
+      otter|לוטרה
+      badger|גירית
+      skunk|בואש
+      raccoon|דביבון`) },
+    plants: { name: 'צומח', icon: '🌿', items: list(`
       rose|ורד
       sunflower|חמנייה
       tulip|צבעוני
@@ -88,7 +152,7 @@
       ivy|קיסוס
       bougainvillea|בוגנוויליה
       clover|תלתן`) },
-    fruits: { name: 'פירות', pics: true, items: list(`
+    fruits: { name: 'פירות', icon: '🍎', items: list(`
       red-apple|תפוח אדום
       green-apple|תפוח ירוק
       pear|אגס
@@ -128,7 +192,7 @@
       guava|גויאבה
       loquat|שסק
       annona|אנונה`) },
-    vegetables: { name: 'ירקות', pics: true, items: list(`
+    vegetables: { name: 'ירקות', icon: '🥕', items: list(`
       tomato|עגבנייה
       cherry-tomatoes|עגבניות שרי
       eggplant|חציל
@@ -171,7 +235,7 @@
       kale|קייל
       chard|מנגולד
       brussels-sprouts|כרוב ניצנים`) },
-    vehicles: { name: 'כלי תחבורה', pics: true, items: list(`
+    vehicles: { name: 'כלי תחבורה', icon: '🚗', items: list(`
       car|מכונית
       sports-car|מכונית ספורט
       jeep|ג'יפ
@@ -232,7 +296,7 @@
       carriage|כרכרה
       ice-cream-truck|רכב גלידה
       unicycle|חד אופן`) },
-    music: { name: 'כלי נגינה', pics: true, items: list(`
+    music: { name: 'כלי נגינה', icon: '🎵', items: list(`
       guitar|גיטרה
       electric-guitar|גיטרה חשמלית
       bass-guitar|גיטרת בס
@@ -276,6 +340,8 @@
       kalimba|קלימבה`) },
   };
   const LEVELS = [6, 12, 18, 24, 36], PEEKS = [0, 5, 10, 15, 20, -1], MAX_PLAYERS = 8, MAX_MISS = 20;
+  /* כתובת האיור של תשובה כמו "🐾 קיפוד", או ריק כשאין לה איור */
+  const art = o => { const [icon, ...rest] = String(o).split(' '), name = rest.join(' '); for (const [k, t] of Object.entries(TOPICS)) if (t.icon === icon) { const x = t.items.find(x => x.name === name); return x ? `memory/${k}/${x.id}.webp` : ''; } return ''; };
   const ready = topic => TOPICS[topic].items;
   const fits = (topic, n) => ready(topic).length >= n;
   const mix = (l, rand) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -288,7 +354,7 @@
   /* תמונה חדשה לחפש, ואם אפשר לא זו שכבר מחפשים */
   const draw = (s, rand = Math.random) => { const l = hidden(s), other = l.filter(c => c.id !== s.target), from = other.length ? other : l; s.target = from.length ? from[Math.floor(rand() * from.length)].id : null; };
   const start = (cfg, rand = Math.random) => {
-    const c = clean(cfg), s = { ...c, cards: mix(ready(c.topic), rand).slice(0, c.size).map(x => ({ ...x, pic: TOPICS[c.topic].pics ? 'webp' : '', open: false })), players: c.names.map((n, i) => ({ name: n.trim() || `שחקן ${i + 1}`, score: 0, miss: 0, out: false })), turn: 0, target: null, flash: null, phase: c.peek ? 'peek' : 'play' };
+    const c = clean(cfg), s = { ...c, cards: mix(ready(c.topic), rand).slice(0, c.size).map(x => ({ ...x, open: false })), players: c.names.map((n, i) => ({ name: n.trim() || `שחקן ${i + 1}`, score: 0, miss: 0, out: false })), turn: 0, target: null, flash: null, phase: c.peek ? 'peek' : 'play' };
     draw(s, rand); return s;
   };
   /* בזמן שקלף מתהפך (busy) ניחוש נוסף לא נספר */
@@ -305,5 +371,5 @@
     if (!(ok && s.extra)) do s.turn = (s.turn + 1) % s.players.length; while (s.players[s.turn].out);
   };
   const rank = s => { const l = [...s.players].sort((a, b) => b.score - a.score || a.miss - b.miss); return l.map(p => ({ ...p, place: 1 + l.findIndex(q => q.score === p.score && q.miss === p.miss) })); };
-  return { TOPICS, LEVELS, PEEKS, MAX_PLAYERS, MAX_MISS, ready, fits, clean, start, draw, guess, settle, rank };
+  return { TOPICS, LEVELS, PEEKS, MAX_PLAYERS, MAX_MISS, art, ready, fits, clean, start, draw, guess, settle, rank };
 });

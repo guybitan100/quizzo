@@ -47,12 +47,12 @@ test('כתיבת תשובה: כל נוסח מתקבל, ואף תשובה שגו�
 });
 test('ייבוא שאלות מה שונה למסד משאיר tf כמחרוזת ריקה, לא NULL', () => {
   const rows = require('node:fs').readFileSync(require('node:path').join(__dirname, '../cloud/questions.csv'), 'utf8').split('\n').filter(row => row.includes(',"odd",'));
-  assert.equal(rows.length, 630);
+  assert.equal(rows.length, 930);
   assert.ok(rows.every(row => /,"",$/.test(row)), 'tf חייב להיות מחרוזת ריקה ו-typed יכול להיות NULL');
 });
 test('חידות ציוריות מאותה משפחה מקבלות מזהים ונתוני הצלחה נפרדים', () => {
   const b = new Bank({ dir: tmp() }), odd = b.seed.filter(q => q.subject === 'odd');
-  assert.equal(odd.length, 630);
+  assert.equal(odd.length, 930);
   assert.equal(new Set(odd.map(q => q.id)).size, odd.length);
   const pair = odd.filter(q => q.text.startsWith('איזה איור אינו בעל חיים?')).slice(0, 2);
   assert.equal(pair.length, 2);
@@ -71,7 +71,7 @@ test('הרכב המאגר: 5 שאלות לכל פרשה, משתי קבוצות �
     assert.ok(odd.length >= 100, `מה שונה, רמה ${g}: ${odd.length}`);
     assert.ok(odd.every(q => q.options.length === 4 && q.options[q.correct] && q.explain && !q.tf));
     assert.ok(odd.every(q => q.options.every(o => /\p{S}/u.test(o))), `חסר ציור באפשרויות של רמה ${g}`);
-    assert.ok(odd.every(q => new Set(q.options.map(o => o.split(' ')[0].replaceAll('\uFE0F', ''))).size === 4), `אותו ציור פעמיים באותה שאלה ברמה ${g}`);
+    assert.ok(odd.filter(q => !q.text.includes('🔎')).every(q => new Set(q.options.map(o => o.split(' ')[0].replaceAll('\uFE0F', ''))).size === 4), `אותו ציור פעמיים באותה שאלה ברמה ${g}`);
     assert.ok(odd.every(q => new Set(q.options).size === 4 && !/\d/.test(q.text)), `שאלה חוזרת או מספרית ברמה ${g}`);
     const { fromBank, perTopic } = require('../public/engine.js');
     assert.deepEqual(new Set(fromBank(list, { grade: g, subjects: ['odd'] }, 20).map(q => q.grade)), new Set([g]));

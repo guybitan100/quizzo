@@ -643,3 +643,5 @@ button.tile,.show .tile{box-shadow:0 5px 0 #2a142040}button.tile.on{box-shadow:0
 @media(max-height:480px){.mtools form{display:none}}
 .mtop [data-mleft]{min-width:1.4em;font-size:24px;text-align:center;font-variant-numeric:tabular-nums}.mtarget:focus:not(:focus-visible),.mtop .ask:focus:not(:focus-visible){outline:0}
 @media(max-width:560px){.mbar{width:70%}.mtop [data-mleft]{position:absolute;inset-inline-end:14px}.mplay .mtop{position:relative}}
+@media(orientation:landscape) and (max-height:480px){.mplay .mtop{flex-wrap:nowrap;padding-block:4px;gap:6px 14px}.mplay .mtop .ask{font-size:20px;white-space:nowrap}.mbar{flex:0 1 200px;min-width:60px}.mplay .mtop .go{min-height:44px}.mplay>.bar{padding-block:4px}}
+.visual-odd .odd-pic{display:block;width:auto;height:clamp(104px,17vh,190px);max-width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}.visual-odd .odd-pic[hidden]{display:none}.solo-wrong .odd-pic{height:72px;aspect-ratio:3/4;border-radius:8px;vertical-align:middle;margin-inline-end:8px}
