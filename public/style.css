@@ -638,8 +638,8 @@ button.tile,.show .tile{box-shadow:0 5px 0 #2a142040}button.tile.on{box-shadow:0
 .mend{text-align:center}.mend h1{font-size:clamp(44px,8vw,96px)}.mend .rank small{display:block;font-size:16px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.mcard .in{transition:none}.mcard.bad{animation:none}}
 /* מסך נמוך: השחקנים בשורה אחת שגוללים בה, והלוח כולו נראה בזמן ההצצה */
-@media(max-height:600px){.mplayers{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none}.mplayers>div{flex:none}}
-@media(orientation:portrait) and (max-height:600px){.mplay .mtop{min-height:104px;padding-block:4px}.mboard{grid-auto-rows:minmax(44px,1fr);gap:4px}.mplay>.bar{padding-block:6px}.mtools{padding-bottom:8px}}
+@media(max-height:700px){.mplayers{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none}.mplayers>div{flex:none}}
+@media(orientation:portrait) and (max-height:700px){.mplay .mtop{min-height:104px;padding-block:4px}.mboard{grid-auto-rows:minmax(44px,1fr);gap:4px}.mplay>.bar{padding-block:6px}.mtools{padding-bottom:8px}}
 @media(max-height:480px){.mtools form{display:none}}
 .mtop [data-mleft]{min-width:1.4em;font-size:24px;text-align:center;font-variant-numeric:tabular-nums}.mtarget:focus:not(:focus-visible),.mtop .ask:focus:not(:focus-visible){outline:0}
 @media(max-width:560px){.mbar{width:70%}.mtop [data-mleft]{position:absolute;inset-inline-end:14px}.mplay .mtop{position:relative}}

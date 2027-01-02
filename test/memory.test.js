@@ -30,5 +30,5 @@ test('מה שונה, כיתות א עד ג: מאה חידות מאוירות ל�
   const art = require('../bank.json').filter(q => q.text.includes('🔎')), { leadMs } = require('../public/engine.js');
   for (const g of [1, 2, 3]) assert.equal(art.filter(q => q.grade === g).length, 100); assert.equal(art.length, 300);
   for (const q of art) { assert.equal(q.subject, 'odd'); const l = q.options.map(M.art); assert.ok(l.every(Boolean) && new Set(l).size === 4, q.text); assert.ok(q.explain.startsWith(q.options[q.correct].replace(/^\S+ /, '') + ': '), q.text); }
-  for (const o of ['🐾 אין כזה', '🐶 כלב', 'כלב', '', '🐾']) assert.equal(M.art(o), ''); assert.equal(leadMs('איזה?', []), leadMs('איזה? 🔎 ' + 'א'.repeat(90), []), 'השמות לא מאריכים את ההמתנה');
+  for (const o of ['🐾 אין כזה', '🐶 כלב', 'כלב', '', '🐾']) assert.equal(M.art(o), ''); assert.equal(leadMs('איזה?', []), leadMs('איזה? 🔎 ' + Array(4).fill('א'.repeat(20)).join(', '), []), 'השמות לא מאריכים את ההמתנה');
 });
