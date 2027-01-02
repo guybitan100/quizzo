@@ -62,7 +62,8 @@ test('חידות ציוריות מאותה משפחה מקבלות מזהים ו
   assert.ok(!b.live.some(q => q.id === pair[0].id) && b.live.some(q => q.id === pair[1].id));
 });
 test('הרכב המאגר: 5 שאלות לכל פרשה, משתי קבוצות הגיל, ו-20 לפחות לכל רמה בשאר הנושאים', () => {
-  const { PARSHIOT } = require('../public/engine.js'), list = require('../bank.json'), n = f => list.filter(f).length;
+  const { PARSHIOT } = require('../public/engine.js'), list = require('../bank.json'), n = f => list.filter(f).length, page = {};
+  new Function('window', fs.readFileSync(path.join(__dirname, '../public/odd-icons.js'), 'utf8'))(page); const icons = page.MI_ODD_ICONS;
   for (const t of PARSHIOT) { assert.ok(n(q => q.topic === t) >= 5, t); assert.ok(n(q => q.topic === t && q.grade < 4) >= 2 && n(q => q.topic === t && q.grade > 3) >= 2, t); }
   for (const s of ['english', 'science', 'media']) for (let g = 1; g <= 6; g++) assert.ok(n(q => q.subject === s && q.grade === g) >= 20, s + g);
   for (const s of ['geography', 'geometry']) { assert.equal(n(q => q.subject === s), 100); for (let g = 1; g <= 6; g++) { assert.ok(n(q => q.subject === s && q.grade === g) >= 16, s + g); assert.deepEqual(new Set(require('../public/engine.js').fromBank(list, { grade: g, subjects: [s] }, 10).map(q => q.grade)), new Set([g])); } }
@@ -72,6 +73,7 @@ test('הרכב המאגר: 5 שאלות לכל פרשה, משתי קבוצות �
     assert.ok(odd.every(q => q.options.length === 4 && q.options[q.correct] && q.explain && !q.tf));
     assert.ok(odd.every(q => q.options.every(o => /\p{S}/u.test(o))), `חסר ציור באפשרויות של רמה ${g}`);
     assert.ok(odd.filter(q => !q.text.includes('🔎')).every(q => new Set(q.options.map(o => o.split(' ')[0].replaceAll('\uFE0F', ''))).size === 4), `אותו ציור פעמיים באותה שאלה ברמה ${g}`);
+    for (const q of odd) { const l = q.options.map(o => icons[o]).filter(Boolean); assert.ok(l.every(f => fs.existsSync(path.join(__dirname, '../public', f))), `חסר קובץ איור: ${q.text}`); assert.ok(l.length < 4 || new Set(l).size === 4, `אותו איור פעמיים: ${q.text}`); }
     assert.ok(odd.every(q => new Set(q.options).size === 4 && !/\d/.test(q.text)), `שאלה חוזרת או מספרית ברמה ${g}`);
     const { fromBank, perTopic } = require('../public/engine.js');
     assert.deepEqual(new Set(fromBank(list, { grade: g, subjects: ['odd'] }, 20).map(q => q.grade)), new Set([g]));

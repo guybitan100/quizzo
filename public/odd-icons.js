@@ -6,7 +6,6 @@ window.MI_ODD_ICONS = {
   "😀 פרצוף שמח": "odd-icons/06_faces_body/face_happy.svg",
   "😢 פרצוף עצוב": "odd-icons/06_faces_body/face_sad.svg",
   "😄 פרצוף צוחק": "odd-icons/06_faces_body/face_laughing.svg",
-  "😊 פרצוף מחייך": "odd-icons/06_faces_body/face_happy.svg",
   "🐱 חתול": "odd-icons/02_animals/cat.svg",
   "🐴 סוס": "odd-icons/02_animals/horse.svg",
   "🌳 עץ": "odd-icons/03_nature/tree.svg",

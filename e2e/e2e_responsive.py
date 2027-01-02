@@ -321,6 +321,12 @@ async def main():
                 images = await player.locator('.visual-odd .odd-icon').evaluate_all(
                     "xs=>xs.map(x=>({loaded:x.complete&&x.naturalWidth===512,w:x.getBoundingClientRect().width,p:x.parentElement.getBoundingClientRect().width}))")
                 assert all(x["loaded"] and x["w"] <= x["p"] + 1 for x in images), images
+            # The outlines are dark, so each icon sits on a light card. A laptop browser window still shows all four answers.
+            assert await player.locator('.visual-odd .odd-icon').first.evaluate("x=>getComputedStyle(x).backgroundColor") == 'rgb(255, 250, 240)', 'dark outlines need a light card'
+            await host.set_viewport_size({"width": 1366, "height": 640})
+            await host.wait_for_selector('.visual-odd .odd-icon')
+            await action_visible(host, '.visual-odd .tile:last-child', "illustrated answers on a laptop")
+            await host.screenshot(path="/tmp/quizzo-odd-illustrated-host.png")
             await player.set_viewport_size({"width": 390, "height": 844})
             await player.screenshot(path="/tmp/quizzo-odd-illustrated.png")
             admin = await context.new_page()

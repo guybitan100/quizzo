@@ -6,7 +6,8 @@ const { Bank } = require('./bank.js'), { Library } = require('./library.js');
 
 const PUB = path.join(__dirname, 'public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
-const FILES = new Set(['', 'words/', ...fs.readdirSync(path.join(PUB, 'memory')).map(d => `memory/${d}/`), ...fs.readdirSync(path.join(PUB, 'odd-icons')).map(d => `odd-icons/${d}/`)].flatMap(d => fs.readdirSync(path.join(PUB, d), { withFileTypes: true }).filter(f => f.isFile()).map(f => d + f.name)));
+const folders = d => fs.readdirSync(path.join(PUB, d), { withFileTypes: true }).filter(f => f.isDirectory()).map(f => `${d}/${f.name}/`); // בלי קבצים כמו .DS_Store, שמפילים את השרת בעלייה
+const FILES = new Set(['', 'words/', ...folders('memory'), ...folders('odd-icons')].flatMap(d => fs.readdirSync(path.join(PUB, d), { withFileTypes: true }).filter(f => f.isFile()).map(f => d + f.name)));
 const VERSION = require('./package.json').version, HOUR = 3600e3;
 
 function lanAddress() {
