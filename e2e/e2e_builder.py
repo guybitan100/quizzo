@@ -37,9 +37,9 @@ async def main():
     odd=json.load(open(ROOT+'/bank.json',encoding='utf8'))
     for grade in range(1,7):
       await O.click(f'[data-do=grade][data-i="{grade}"]')
-      got=set(await O.locator('.qrow > b').all_text_contents())
-      want={q['text'] for q in odd if q['subject']=='odd' and q['grade']==grade}
-      assert got==want and len(got)>=100,(grade,len(got),len(want))
+      rows=await O.locator('.qrow > b').all_text_contents()
+      want=[q['text'].split(' 🔎 ')[0] for q in odd if q['subject']=='odd' and q['grade']==grade]
+      assert sorted(rows)==sorted(want) and len(rows)>=100,(grade,len(rows),len(want)) # שמות העזר של החידות המאוירות לא מוצגים
       assert '10 שאלות' in await O.inner_text('[data-do=compose]')
     await O.select_option('#ct','100')
     assert '100 שאלות' in await O.inner_text('[data-do=compose]')

@@ -53,7 +53,7 @@ async def main():
     seen(admin='admin@example.com');await W.reload();await W.wait_for_timeout(2000)
     assert not any(x['id']==admin_visit for x in seen()),'ביקור המנהל נשאר במדידה'
     await A.reload();await A.wait_for_selector('.kpi');assert 'עכשיו באתר: 3' in await A.inner_text('body');assert not await A.query_selector('.bar img') and '<img' in await A.inner_text('body')
-    await A.click('[data-tab=accounts]');await A.wait_for_selector('text=friend@example.com');assert 'admin@example.com' not in await A.inner_text('main');assert 'חשבונות עם אימייל: 1' in await A.inner_text('main')
+    await A.click('[data-tab=accounts]');await A.wait_for_selector('text=friend@example.com');assert 'admin@example.com' not in await A.inner_text('main');assert 'חשבונות עם אימייל: 1' in await A.inner_text('main');assert await A.inner_text('.foot [data-version]')=='גרסה '+json.load(open(ROOT+'/package.json'))['version']
     for width,height in ((320,568),(390,844),(768,1024),(1024,768),(1440,900)):
       await A.set_viewport_size({'width':width,'height':height})
       for t in('crowd','games','perf','over','accounts'):
@@ -67,6 +67,29 @@ async def main():
     for d in(1,7,90,365):await A.click(f'[data-days="{d}"]');await A.wait_for_selector('.plot')
     await A.select_option('[data-f=device]','phone');await A.wait_for_selector('.plot');assert 'רק טלפון' in await A.inner_text('.say + p') and 'היו' in await A.inner_text('.say')
     await A.click('[data-do=clear]');assert await A.input_value('[data-f=device]')=='' and not await A.query_selector('[data-do=clear]')
+    # החלקה בין לשוניות: מגע אמיתי דרך CDP. ימינה = הבאה, שמאלה = הקודמת
+    T=await b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True);T.on('pageerror',lambda e:errs.append(str(e)));await T.goto(U+'admin.html');await T.fill('#ps','secret-123');await T.click('.in button');await T.wait_for_selector('.kpi');cdp=await T.context.new_cdp_session(T)
+    async def drag(x1,y1,x2,y2,second=False):
+      pts=lambda x,y:[{'x':x,'y':y,'id':0}]+([{'x':200,'y':700,'id':1}] if second else [])
+      await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':pts(x1,y1)})
+      for i in range(1,6):await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':pts(x1+(x2-x1)*i/5,y1+(y2-y1)*i/5)})
+      await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await T.wait_for_timeout(300);return await T.get_attribute('nav [aria-pressed=true]','data-tab')
+    assert await drag(300,500,100,500)=='over','אין לשונית לפני הראשונה'
+    for t in('crowd','games','accounts','perf','perf'):assert await drag(100,500,300,510)==t,t # בקצה נשארים
+    assert await drag(300,500,100,490)=='accounts';await T.wait_for_selector('.account-row')
+    for why,a in(('גלילה',(200,600,230,300)),('אלכסון',(100,300,200,500)),('קצר',(200,500,240,500)),('קצה המסך',(8,500,250,500)),('שתי אצבעות',(100,500,300,500,True))):assert await drag(*a)=='accounts',why
+    # גלילה למעלה וחזרה עם סטייה הצידה היא לא החלקה. והאנימציה לא מרחיבה את הדף
+    for kind,pts in(('touchStart',[(150,600)]),('touchMove',[(190,400)]),('touchMove',[(240,590)]),('touchEnd',[])):await cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':x,'y':y} for x,y in pts]})
+    await T.wait_for_timeout(300);assert await T.get_attribute('nav [aria-pressed=true]','data-tab')=='accounts','גלילה הלוך וחזור'
+    await T.evaluate("()=>{window.__w=[0,0];const go=()=>{__w=[Math.max(__w[0],document.documentElement.scrollWidth),Math.max(__w[1],Math.abs(scrollX))];requestAnimationFrame(go)};go()}")
+    assert await drag(300,500,100,500)=='games' and await drag(100,500,300,500)=='accounts';w=await T.evaluate('__w');assert w[0]<=390 and w[1]==0,('הדף זז הצידה בהחלקה',w)
+    # הדף נבנה מחדש באמצע ההחלקה (כמו ברענון של כל דקה), והיא עדיין עובדת
+    await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':300,'y':500}]});await T.evaluate("document.querySelector('[data-tab=accounts]').click()");await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':100,'y':500}]});await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await T.wait_for_timeout(300);assert await T.get_attribute('nav [aria-pressed=true]','data-tab')=='games','רענון באמצע'
+    await T.tap('[data-tab=over]');await T.wait_for_selector('.plot');await T.locator('.plot').scroll_into_view_if_needed();q=await T.locator('.plot').bounding_box();assert await drag(100,q['y']+100,300,q['y']+100)=='over','החלקה על הגרף'
+    # טבלה רחבה נגללת לצדדים ולא מחליפה לשונית, והחלקה שמתחילה על כפתור לא לוחצת עליו
+    await T.evaluate("document.querySelector('[data-sum=line]').click()");await T.locator('.scroll').first.scroll_into_view_if_needed();q=await T.locator('.scroll').first.bounding_box();assert await drag(100,q['y']+80,300,q['y']+80)=='over','החלקה על טבלה רחבה'
+    await T.evaluate('scrollTo(0,0)');q=await T.locator('[data-line=games]').bounding_box();y=q['y']+q['height']/2;assert await drag(q['x']+8,y,q['x']+98,y)=='crowd' and await T.evaluate("JSON.parse(localStorage['mi:admin']).line")=='visits','החלקה לחצה על כפתור'
+    await T.close()
     # מקלדת: החיצים עוברים בין הנקודות בגרף. רענון שומר את הטבלה הפתוחה ואת המקום
     await A.focus('.plot');await A.keyboard.press('ArrowLeft');one=await A.inner_text('.plot + .sr');await A.keyboard.press('ArrowLeft');assert one and one!=await A.inner_text('.plot + .sr')
     await A.click('[data-sum=line]');await A.click('[data-do=load]');await A.wait_for_timeout(600);assert await A.evaluate("document.querySelector('details').open&&document.activeElement.dataset.do==='load'");await A.click('[data-sum=line]')

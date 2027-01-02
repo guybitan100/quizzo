@@ -328,3 +328,7 @@ test('שם לחדר: לא חובה, נקי ומוגבל, מגיע לכל הצד�
   const old = JSON.parse(JSON.stringify(room.dump())); delete old.label; assert.equal(Room.load(old, { schedule: () => () => {} }).label, ''); // חדר שנשמר בגרסה קודמת
   assert.equal(name('\u202eאבג\u2066'), 'אבג'); assert.equal(name('😀'.repeat(40)), '😀'.repeat(30)); for (const bad of ['', '   ', null, 7, {}]) { name('שם'); assert.equal(name(bad), ''); }
 });
+test('ממציאים תשובה: חידה מאוירת נשארת שאלת בחירה, כי הסמל היה מגלה מה אמיתי', () => {
+  const art = require('../bank.json').find(q => q.text.includes('🔎')), quiz = { title: 'x', questions: [{ ...art }] }, a = setup({ mode: 'bluff', quiz: validateQuiz(quiz) }); a.open();
+  assert.equal(a.room.picks, null); assert.deepEqual([...a.room.view('player', a.p[0]).q.options].sort(), [...art.options].sort()); a.room.answer(a.p[0], art.correct); a.tick(40000); assert.ok(a.room.players.get(a.p[0]).score > 0);
+});

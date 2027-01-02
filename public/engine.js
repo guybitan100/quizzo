@@ -5,7 +5,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   const READY_MS = 3500, GRACE_MS = 700, SETTLE_MS = 3000, DOUBLE_MS = 700, MAX_PLAYERS = 150, POINTS = 1000, SECOND_POINTS = 500, MAX_IMAGE = 160000;
   /* כמה זמן השאלה מוצגת לפני שהשעון מתחיל לרדת: לפי אורך השאלה והתשובות, בין 2 ל-6 שניות */
-  const leadMs = (text, options = []) => Math.min(6000, Math.max(2000, Math.round((1000 + 40 * [text.replace(/\s*🔎 [^,]+(?:, [^,]+){3}$/u, ''), ...options].join('').length) / 500) * 500));
+  const NAMES = /\s*🔎 [^,]+(?:, [^,]+){3}$/u; // שמות העזר של חידה מאוירת, ראו bank/odd_art.js
+  const leadMs = (text, options = []) => Math.min(6000, Math.max(2000, Math.round((1000 + 40 * [text.replace(NAMES, ''), ...options].join('').length) / 500) * 500));
   /* כמה זמן השאלה לבד על המסך: 2 שניות, ועד 4 בשאלה ארוכה */
   const introMs = text => Math.min(4000, leadMs(text));
   const PACES = ['calm', 'fast', 'open']; // רגוע: כל תשובה נכונה שווה אותו דבר. מהיר: גם הזמן נחשב. פתוח: בלי שעון
@@ -333,7 +334,7 @@
       this.changed();
     }
     /* שאלות שמתחילות בכתיבה: שאלה פתוחה, או תשובה מומצאת במצב "ממציאים תשובה" */
-    get writing() { const t = this.q?.type; return t === 'open' ? 'open' : this.settings.mode === 'bluff' && (t === 'choice' || t === 'typed') ? 'lie' : null; }
+    get writing() { const t = this.q?.type; if (t === 'choice' && NAMES.test(this.q.text)) return null; /* חידה עם איורים נשארת שאלת בחירה: בין תשובות מומצאות הסמל היה מגלה מה אמיתי */ return t === 'open' ? 'open' : this.settings.mode === 'bluff' && (t === 'choice' || t === 'typed') ? 'lie' : null; }
     openAnswers() {
       if (this.phase === 'ready' && this.writing) return this.begin('write', this.writing === 'open' ? this.secs : Math.max(this.settings.time ? 30 : 45, this.secs), () => this.openPicks());
       for (const p of this.active()) if (p.easy) this.halve(p);
