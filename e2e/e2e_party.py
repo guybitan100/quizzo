@@ -98,7 +98,7 @@ async def main():
     await D.click('button.tile >> nth=0'); await D.wait_for_selector('[data-v=half]',state='detached'); assert await D.query_selector('[data-v=boost]')
     await H.dblclick('[data-do=end]'); await H.wait_for_selector('.podium')
     # תרגול לבד עם הקראה
-    T=await pg(360,640); await T.goto(B+'/'); await T.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()"); await T.click('[data-do=drill]'); await T.wait_for_selector('.tile'); assert await T.evaluate('__said.length')==0; await T.click('[data-do=aloud]'); n=await T.evaluate('__said.length'); assert n>=3,n
+    T=await pg(360,640); await T.goto(B+'/'); await T.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await T.click('[data-do=soloHow][data-v=learn]'); await T.click('[data-do=drill]'); await T.wait_for_selector('.tile'); assert await T.evaluate('__said.length')==0; await T.click('[data-do=aloud]'); n=await T.evaluate('__said.length'); assert n>=3,n
     await T.screenshot(path='/tmp/pt_drill.png'); await T.click('.tile >> nth=0'); await T.click('[data-do=more]'); assert await T.evaluate('__said.length')>n; await T.click('[data-do=aloud]'); n=await T.evaluate('__said.length'); await T.click('.tile >> nth=0'); await T.click('[data-do=more]'); assert await T.evaluate('__said.length')==n
     await b.close()
   finally: srv.kill()

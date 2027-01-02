@@ -100,18 +100,18 @@ async def main():
       print('site limit ok')
       await H.reload();await H.click('[data-do=setup]');await parasha(H,'site_parasha');print('site parasha ok')
       # תרגול לבד באתר עם אותה פרשה
-      await H.click('[data-do=home]');await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.wait_for_selector('.near');assert await H.input_value('#tp')=='לך לך'
+      await H.click('[data-do=home]');await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.click('[data-do=soloHow][data-v=learn]');await H.wait_for_selector('.near');assert await H.input_value('#tp')=='לך לך'
       await H.click('[data-do=drill]');await H.wait_for_selector('.tile');assert int((await H.inner_text('header.top')).split('נשארו')[1].split()[0])>1
       # תרגול לבד באתר עם סדרה אחת
       media={q['text']:q['topic'] for q in json.load(open(ROOT+'/bank.json',encoding='utf8')) if q['subject']=='media'}
-      await H.reload();await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.click('[data-do=subj][data-v=media]');await H.click('[data-do=subj][data-v=parasha]');await H.select_option('#sh','סולטיז');await H.click('[data-do=drill]')
+      await H.reload();await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.click('[data-do=soloHow][data-v=learn]');await H.click('[data-do=subj][data-v=media]');await H.click('[data-do=subj][data-v=parasha]');await H.select_option('#sh','סולטיז');await H.click('[data-do=drill]')
       for _ in range(3):
         await H.wait_for_selector('.tile');t=(await H.inner_text('.ask')).strip();assert media.get(t)=='סולטיז',t;await H.click('.tile >> nth=0');await H.click('[data-do=more]')
       print('site show ok')
       # סדרה שמורה שאינה מוכרת מתאפסת
-      await H.evaluate('localStorage["mi:pick"]=JSON.stringify({grade:1,subjects:["media"],topic:"",show:"אין כזאת",count:10,style:"choice"})');await H.reload();await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.wait_for_selector('#sh');assert await H.input_value('#sh')==''
+      await H.evaluate('localStorage["mi:pick"]=JSON.stringify({grade:1,subjects:["media"],topic:"",show:"אין כזאת",count:10,style:"choice"})');await H.reload();await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.click('[data-do=soloHow][data-v=learn]');await H.wait_for_selector('#sh');assert await H.input_value('#sh')==''
       # פרשה שמורה שאין לה שאלות במאגר מתאפסת, ולא מסננת בשקט
-      await H.evaluate('localStorage["mi:pick"]=JSON.stringify({grade:1,subjects:["parasha"],topic:"אין כזאת",count:10,style:"choice"})');await H.reload();await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.wait_for_selector('#tp')
+      await H.evaluate('localStorage["mi:pick"]=JSON.stringify({grade:1,subjects:["parasha"],topic:"אין כזאת",count:10,style:"choice"})');await H.reload();await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.click('[data-do=soloHow][data-v=learn]');await H.wait_for_selector('#tp')
       assert await H.input_value('#tp')=='' and not await H.query_selector('.near');assert await H.evaluate('JSON.parse(localStorage["mi:pick"]).topic')=='';await H.click('[data-do=drill]');await H.wait_for_selector('.tile')
       print('unknown topic ok')
       # שתי לשוניות: B נטענה לפני ש-A שמרה. אירוע storage חסום ב-B, כדי לבדוק את הקריאה מחדש עצמה
@@ -174,7 +174,7 @@ async def main():
       await load(H,put('corrupt.json','{{{'),'זה לא קובץ גיבוי תקין');assert await titles(H)==order
       print('server backup and restore ok')
       await parasha(H,'server_parasha');print('server parasha ok')
-      await H.click('[data-do=home]');await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.wait_for_selector('.near');await H.click('[data-do=drill]');await H.wait_for_selector('.tile');assert int((await H.inner_text('header.top')).split('נשארו')[1].split()[0])>1
+      await H.click('[data-do=home]');await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.click('[data-do=soloHow][data-v=learn]');await H.wait_for_selector('.near');await H.click('[data-do=drill]');await H.wait_for_selector('.tile');assert int((await H.inner_text('header.top')).split('נשארו')[1].split()[0])>1
       # גבול 300 החידונים בשרת
       stop(srv);put('data/quizzes.json',json.dumps([{'id':str(i),'title':f'ישן {i}','questions':[q('א')]} for i in range(299)]));srv=server();H=await page();await login(H)
       errs.append('LIMIT');t=await load(H,f,'נעצר');

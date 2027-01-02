@@ -90,7 +90,7 @@ async def main():
     # תרגול בשרת ובהדגמה
     tried={} # בכל חזרה של שאלה מנסים את התשובה הבאה
     for x,u in ((await pg(390,780),B),(await pg(390,780),DEMO)):
-      await x.goto(u);await x.screenshot(path='/tmp/v_home.png');assert not await x.query_selector('[data-do=train]');await x.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await x.click('[data-do=subj][data-v=english]');await x.click('[data-do=subj][data-v=parasha]');await x.screenshot(path='/tmp/v_train.png');await x.click('text=מתחילים');n=0
+      await x.goto(u);await x.screenshot(path='/tmp/v_home.png');assert bool(await x.query_selector('[data-do=train]'))==(u==DEMO);await x.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await x.click('[data-do=soloHow][data-v=learn]');await x.click('[data-do=subj][data-v=english]');await x.click('[data-do=subj][data-v=parasha]');await x.screenshot(path='/tmp/v_train.png');await x.click('text=מתחילים');n=0
       while not await x.query_selector('text=עוד סיבוב'):
         q=await x.inner_text('.ask >> nth=0');tried[q]=tried.get(q,-1)+1;await x.click(f'.tile >> nth={tried[q]%4}');n+=1;await x.wait_for_selector('[data-do=more]')
         if n==1:await x.screenshot(path='/tmp/v_drill.png')
