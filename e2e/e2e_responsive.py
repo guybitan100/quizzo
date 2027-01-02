@@ -21,7 +21,7 @@ async def main():
     examples = [
         next(q for q in odd if q["grade"] == 1 and "מה שונה בין הצורות" in q["text"]),
         next(q for q in odd if q["grade"] == 2 and "רצף ציורים" in q["text"]),
-        next(q for q in odd if q["grade"] == 6 and "זווית ישרה" in q["text"]),
+        next(q for q in odd if q["grade"] == 1 and "מה שונה בין החיות והצמח" in q["text"]),
     ]
     quiz = {"title": "מה שונה — בדיקת מסכים", "questions": [
         {"type": "choice", "text": q["text"], "options": q["options"],
@@ -310,6 +310,19 @@ async def main():
             assert await player.locator('.visual-odd .odd-art.sequence').count() == 4
             await fits(player, "sequence phone")
             await player.screenshot(path="/tmp/quizzo-odd-sequence.png")
+            await player.click('.visual-odd .tile >> nth=0')
+            await host.wait_for_selector('.visual-odd .n', timeout=15000)
+            await host.click('[data-do=next]')
+            await player.wait_for_selector('.visual-odd .odd-icon', timeout=15000)
+            assert await player.locator('.visual-odd .odd-icon').count() == 4
+            for width, height in [(320, 568), (390, 844), (768, 1024)]:
+                await player.set_viewport_size({"width": width, "height": height})
+                await fits(player, f"illustrated answers {width}")
+                images = await player.locator('.visual-odd .odd-icon').evaluate_all(
+                    "xs=>xs.map(x=>({loaded:x.complete&&x.naturalWidth===512,w:x.getBoundingClientRect().width,p:x.parentElement.getBoundingClientRect().width}))")
+                assert all(x["loaded"] and x["w"] <= x["p"] + 1 for x in images), images
+            await player.set_viewport_size({"width": 390, "height": 844})
+            await player.screenshot(path="/tmp/quizzo-odd-illustrated.png")
             admin = await context.new_page()
             admin.on("pageerror", lambda error: errors.append(str(error)))
             await admin.goto("file:///tmp/quizzo-responsive-admin.html")

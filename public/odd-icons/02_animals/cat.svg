@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+
+<polygon points="122,196 116,74 222,148" fill="#FB923C" stroke="#C2410C" stroke-width="12" stroke-linejoin="round"/><polygon points="390,196 396,74 290,148" fill="#FB923C" stroke="#C2410C" stroke-width="12" stroke-linejoin="round"/><polygon points="140,178 138,110 198,154" fill="#FDA4AF"/><polygon points="372,178 374,110 314,154" fill="#FDA4AF"/><ellipse cx="256" cy="284" rx="156" ry="142" fill="#FB923C" stroke="#C2410C" stroke-width="14"/><ellipse cx="256" cy="330" rx="68" ry="52" fill="#FFEDD5"/><circle cx="196" cy="264" r="22" fill="#1E293B"/><circle cx="190" cy="256" r="7" fill="#FFFFFF"/><circle cx="316" cy="264" r="22" fill="#1E293B"/><circle cx="310" cy="256" r="7" fill="#FFFFFF"/><polygon points="256,296 236,316 276,316" fill="#F43F5E"/><path d="M256 316 Q234 344 214 334 M256 316 Q278 344 298 334" fill="none" stroke="#7C2D12" stroke-width="10" stroke-linecap="round"/><path d="M108 292 H178 M112 322 H180 M334 292 H404 M332 322 H400" stroke="#7C2D12" stroke-width="10" stroke-linecap="round"/>
+</svg>

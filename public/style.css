@@ -449,6 +449,12 @@ button.tile,.show .tile{box-shadow:0 5px 0 #2a142040}button.tile.on{box-shadow:0
 .tile.heard{position:relative;outline:5px solid var(--sun);outline-offset:-11px}.tile.heard::after{content:"🔊";position:absolute;inset-block-start:12px;inset-inline-end:16px;font-size:20px;line-height:1}.visual-odd .mark{display:none}
 .visual-odd .tile>span[dir=auto]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-width:0;text-align:center}
 .visual-odd .odd-art{display:block;max-width:100%;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:clamp(56px,10vw,88px);font-weight:400;line-height:1.1;white-space:nowrap}
+.visual-odd .odd-icon{width:clamp(86px,14vw,120px);height:clamp(86px,14vw,120px);object-fit:contain;flex:none}
+.visual-odd .odd-icon-sequence{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;letter-spacing:normal}
+.visual-odd .odd-icon-sequence img{display:block;width:min(54px,calc(100% / var(--odd-count)));height:clamp(36px,7vw,64px);object-fit:contain;min-width:0}
+.solo-wrong .odd-icon{width:42px;height:42px;vertical-align:middle}
+.solo-wrong .odd-icon-sequence{display:inline-flex;width:auto;vertical-align:middle}
+.solo-wrong .odd-icon-sequence img{width:26px;height:26px}
 .visual-odd .odd-art.sequence{font-size:clamp(24px,5.8vw,54px);letter-spacing:-.1em}
 .visual-odd .odd-label{font-size:clamp(15px,1.8vw,22px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .show .tiles.visual-odd:has(>.on):has(>.dim):not(:has(>.on~.on))>.on{flex-direction:column;min-height:clamp(120px,18vh,185px)}

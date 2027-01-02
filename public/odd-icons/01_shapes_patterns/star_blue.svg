@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="gst_blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4A9BFF"/><stop offset="100%" stop-color="#2569D9"/></linearGradient></defs>
+<polygon points="256.00,56.00 310.08,191.57 455.72,201.11 343.50,294.43 379.43,435.89 256.00,358.00 132.57,435.89 168.50,294.43 56.28,201.11 201.92,191.57" fill="url(#gst_blue)" stroke="#2569D9" stroke-width="16" stroke-linejoin="round"/><polygon points="256,118 286,216 256,246 226,216" fill="#8CC0FF" opacity="0.45"/>
+</svg>

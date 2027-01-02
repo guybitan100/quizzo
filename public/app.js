@@ -417,11 +417,21 @@ addEventListener('storage', e => { if (LOCAL() && e.key === 'mi:quizzes') { rere
 const visual = q => q.type === 'choice' && q.options?.length === 4 && q.options.every(o => /^[^\p{L}\p{N}\s]+(?:\s|$)/u.test(o));
 /* שאלה שלכל תשובה בה יש איור ממשחק הזיכרון. השמות שאחרי 🔎 מבדילים בין שאלות במאגר, ולא מוצגים ולא מוקראים */
 const artful = q => q.options?.length === 4 && q.options.every(o => Memory.art(o)), plain = (q, o) => artful(q) ? o.replace(/^\S+ /, '') : o, bareText = q => q.text.replace(/\s*🔎 [^,]+(?:, [^,]+){3}$/u, ''), bareKey = o => Memory.art(o) ? o.replace(/^\S+ /, '') : o;
+const oddIcon = o => {
+  if (window.MI_ODD_ICONS?.[o]) return window.MI_ODD_ICONS[o];
+  if (/\s/u.test(o)) return null;
+  const glyphs = Intl.Segmenter ? [...new Intl.Segmenter('he', { granularity: 'grapheme' }).segment(o)].map(x => x.segment) : [...o];
+  const icons = glyphs.map(glyph => window.MI_ODD_GLYPHS?.[glyph]);
+  return glyphs.length > 1 && icons.every(Boolean) ? icons : null;
+};
 const visualAnswer = (q, o) => {
   if (!visual(q)) return esc(o);
   if (artful(q)) return `<img class="odd-pic" src="${esc(Memory.art(o))}" alt="" draggable="false"><span class="odd-label">${esc(plain(q, o))}</span>`;
   const [glyph, ...rest] = o.split(/\s+/u), label = rest.join(' '), count = Intl.Segmenter ? [...new Intl.Segmenter('he', { granularity: 'grapheme' }).segment(glyph)].length : [...glyph].length;
-  return `<span class="odd-art${count > 1 ? ' sequence' : ''}" dir="ltr" aria-hidden="true">${esc(glyph)}</span>${label ? `<span class="odd-label" aria-hidden="true">${esc(label)}</span>` : ''}<span class="sr">${esc(o)}</span>`;
+  const icon = q.options.every(oddIcon) ? oddIcon(o) : null;
+  const art = Array.isArray(icon) ? `<span class="odd-art sequence odd-icon-sequence" dir="ltr" style="--odd-count:${icon.length}" aria-hidden="true">${icon.map(src => `<img src="${esc(src)}" alt="" decoding="async">`).join('')}</span>`
+    : icon ? `<img class="odd-art odd-icon" src="${esc(icon)}" alt="" decoding="async">` : `<span class="odd-art${count > 1 ? ' sequence' : ''}" dir="ltr" aria-hidden="true">${esc(glyph)}</span>`;
+  return `${art}${label ? `<span class="odd-label" aria-hidden="true">${esc(label)}</span>` : ''}<span class="sr">${esc(o)}</span>`;
 };
 /* אנגלית ועברית באותה שאלה: משפט אנגלי שלם נכתב משמאל לימין, עם הקו והפיסוק שלו, והשאלה כולה מימין לשמאל */
 const mixed = t => /[א-ת]/.test(t) && /[A-Za-z]/.test(t), ltr = s => `<bdi dir="ltr">${esc(s)}</bdi>`;
