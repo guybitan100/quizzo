@@ -605,3 +605,31 @@ button.tile,.show .tile{box-shadow:0 5px 0 #2a142040}button.tile.on{box-shadow:0
 .solo-wrong{display:grid;gap:12px;width:100%}.solo-wrong .note{display:grid;gap:8px}.solo-wrong .ask{font-size:19px;text-align:start}.solo-wrong .pic{max-height:140px;justify-self:start}.solo-wrong p{margin:0}.solo-wrong .bad{color:#8d1630}.solo-wrong .good{color:#2f5210}
 .solo-end .up,.phone .mid .up{font-size:21px;font-weight:700;margin:0}
 .solo-wrong .odd-art{margin-inline-end:6px}.phone .ask:focus:not(:focus-visible),.mid h1:focus:not(:focus-visible){outline:0}
+/* ---------- גרסה 4.2.0: משחק זיכרון ---------- */
+.duo .memgo{grid-column:1/-1;background:var(--leaf,#46671a)}
+.mlevels{grid-template-columns:repeat(5,minmax(0,1fr))}.mlevels small{display:block}.mlevels button:disabled{opacity:.45}.mname .row{flex-wrap:nowrap;gap:8px}.mname input{min-width:0}.mmax{align-items:center;gap:12px 20px}.steps output{display:grid;place-items:center;font-size:24px;font-weight:700}
+@media(max-width:480px){.mlevels{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mplay{height:100dvh;min-height:0;padding-bottom:env(safe-area-inset-bottom,0px)}.mplay>.bar{flex:none}.demo+.mplay{height:calc(100dvh - 64px)}
+.mtop{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 24px;min-height:92px;padding:8px 14px}.mtop .ask{margin:0}
+.mtarget{display:flex;align-items:center;gap:12px;padding:4px 18px;border-radius:20px;background:var(--paper);font-size:clamp(20px,2.6vw,32px)}.mtarget i,.mtarget img{font-size:clamp(44px,7vh,72px);font-style:normal;line-height:1.15;height:clamp(50px,8vh,84px)}.mtarget b{font-size:1.2em}
+.mturn{margin:0;font-size:clamp(20px,2.4vw,30px);font-weight:700}
+.mbar{flex:0 1 320px;height:14px;border-radius:9px;overflow:hidden;background:#2a142026}.mbar i{display:block;height:100%;background:var(--ink);transform-origin:right;animation:mbar linear forwards}@keyframes mbar{to{transform:scaleX(0)}}
+.mplayers{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 12px 8px}.mplayers>div{display:grid;grid-template-columns:auto auto;gap:0 10px;align-items:baseline;padding:4px 12px;border-radius:12px;background:#fffaf099;font-size:16px;line-height:1.3}.mplayers b{overflow:hidden;max-width:9em;text-overflow:ellipsis;white-space:nowrap}.mplayers small{grid-column:1/-1;font-size:13px}.mplayers .now{background:var(--ink);color:#fff}.mplayers .out{opacity:.75}.mplayers .out b{text-decoration:line-through}
+.mboard{--c:4;flex:1 1 0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(56px,1fr);gap:clamp(5px,1vw,12px);width:100%;max-width:1200px;min-height:0;margin:0 auto;padding:2px 12px 6px;overflow:auto}
+.n6{--c:3}.n18,.n24,.n36{--c:6}
+@media(orientation:portrait) and (max-width:760px){.n6{--c:2}.n12,.n18{--c:3}.n24{--c:4}}
+@media(orientation:landscape) and (max-height:480px){.n6,.n12{--c:6}.n18{--c:9}.n24{--c:8}.n36{--c:9}.mplay{height:auto;min-height:100dvh}.mboard{flex:none;grid-auto-rows:62px;overflow:visible}.mtop{min-height:64px}.mtools form{display:none}}
+@media(orientation:portrait) and (max-height:600px){.mplay{height:auto;min-height:100dvh}.mboard{flex:none;overflow:visible}}
+.mcard{min-width:0;min-height:0;padding:0;border:0;background:none;perspective:900px;border-radius:14px}.mcard:disabled{opacity:1}
+.mcard .in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}.mcard.up .in{transform:rotateY(180deg)}
+.mcard .back,.mcard .front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mcard .back{background:linear-gradient(#6a43b3,#55319a);color:#fff;font:700 clamp(28px,5.5vh,64px)/1 Karantina,Rubik,sans-serif;box-shadow:inset 0 0 0 3px #ffffff38}.mcard .front{background:var(--paper);color:var(--ink);transform:rotateY(180deg);box-shadow:inset 0 0 0 3px #2a142026;line-height:1.1}
+.front i{font-style:normal;font-size:clamp(28px,6.4vh,68px);line-height:1.15}.front img{flex:1 1 0;min-height:0;max-width:96%;object-fit:contain}.front small{max-width:100%;padding:0 3px;font-size:clamp(11px,1.9vh,18px);font-weight:600;text-align:center}
+.n36 .front i,.n24 .front i{font-size:clamp(24px,4.8vh,52px)}
+.mcard.ok .front{box-shadow:inset 0 0 0 5px #46821c;background:#eef7df}.mcard.ok .front::after{content:"✓";position:absolute;top:3px;inset-inline-end:7px;color:#356612;font-weight:800;font-size:18px}.mcard.bad .front{box-shadow:inset 0 0 0 5px var(--red);background:#fde6e6}.mcard.bad{animation:mshake .5s .25s}@keyframes mshake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@media(hover:hover){.mcard:not(.up):hover .back{filter:brightness(1.15)}}
+.mtools{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px 12px 12px}.mtools form{display:flex;gap:6px}.mtools input{width:112px;min-height:44px;text-align:center}
+/* בטלפון נוגעים בקלף, ולכן שדה המספר מוסתר. גובה קבוע למעלה, כדי שהקלפים לא יזוזו בין התורות */
+@media(max-width:560px){.mtop{flex-direction:column;flex-wrap:nowrap;min-height:126px;gap:4px}.mbar{flex:none;width:80%}.mtools{gap:6px}.mtools form{display:none}.mtools>button{flex:1 1 0;padding-inline:6px}.mplayers>div{padding:3px 8px;font-size:14px}.mplayers small{font-size:12px}.n36 .front small{display:none}}
+.mend{text-align:center}.mend h1{font-size:clamp(44px,8vw,96px)}.mend .rank small{display:block;font-size:16px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.mcard .in{transition:none}.mcard.bad{animation:none}}

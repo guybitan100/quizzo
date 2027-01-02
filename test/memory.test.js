@@ -1,0 +1,24 @@
+const test = require('node:test'), assert = require('node:assert/strict'), M = require('../public/memory.js');
+test('זיכרון: 36 קלפים שונים בכל נושא, בשם, במזהה ובאימוג\'י', () => {
+  assert.equal(Object.keys(M.TOPICS).length, 5);
+  for (const [k, t] of Object.entries(M.TOPICS)) { const e = t.items.map(x => x.e).filter(Boolean); assert.equal(t.items.length, 36, k); for (const f of ['id', 'name']) assert.equal(new Set(t.items.map(x => x[f])).size, 36, k + f); assert.equal(new Set(e).size, e.length, k); assert.ok(t.items.every(x => /^[a-z-]+$/.test(x.id) && /^[א-ת' ]+$/.test(x.name)), k); assert.ok(M.fits(k, 18), k); }
+});
+test('זיכרון: ניחוש נכון, טעות, פסילה ודילוג על מי שנפסל', () => {
+  const s = M.start({ topic: 'animals', size: 6, max: 2, peek: 0, names: ['א', 'ב', 'ג'] }); assert.equal(s.cards.length, 6); assert.equal(s.phase, 'play');
+  const right = () => s.cards.findIndex(c => c.id === s.target), wrong = () => s.cards.findIndex(c => !c.open && c.id !== s.target);
+  const old = s.target; assert.equal(M.guess(s, right()).ok, true); assert.equal(M.guess(s, wrong()), null, 'באמצע היפוך לא סופרים'); M.settle(s); assert.equal(s.players[0].score, 1); assert.equal(s.turn, 1); assert.notEqual(s.target, old);
+  assert.equal(M.guess(s, s.cards.findIndex(c => c.open)), null);
+  const t = s.target; M.guess(s, wrong()); M.settle(s); assert.equal(s.target, t, 'אחרי טעות מחפשים אותה תמונה'); assert.equal(s.turn, 2); assert.equal(s.players[1].miss, 1);
+  M.guess(s, right()); M.settle(s); M.guess(s, right()); M.settle(s); assert.equal(s.turn, 1); assert.equal(M.guess(s, wrong()).out, true); M.settle(s); assert.equal(s.turn, 2);
+  M.guess(s, right()); M.settle(s); assert.equal(s.turn, 0, 'מדלגים על מי שנפסל');
+});
+test('זיכרון: סוף בניצחון, סוף כשכולם נפסלו, ודירוג', () => {
+  const s = M.start({ topic: 'fruits', size: 12, peek: 0, extra: true, names: ['א', 'ב'] }); while (s.phase !== 'over') { M.guess(s, s.cards.findIndex(c => c.id === s.target)); M.settle(s); assert.equal(s.turn, 0, 'תור נוסף'); } assert.equal(s.won, true); assert.equal(M.rank(s)[0].name, 'א');
+  const l = M.start({ size: 6, max: 1, peek: 5, names: ['א', 'ב'] }); assert.equal(l.phase, 'peek'); assert.equal(M.guess(l, 0), null); l.phase = 'play'; for (let i = 0; i < 2; i++) { M.guess(l, l.cards.findIndex(c => c.id !== l.target)); M.settle(l); } assert.equal(l.phase, 'over'); assert.equal(l.won, false);
+  const r = M.rank({ players: [{ name: 'א', score: 2, miss: 3 }, { name: 'ב', score: 2, miss: 1 }, { name: 'ג', score: 2, miss: 1 }] }); assert.deepEqual(r.map(p => p.name + p.place), ['ב1', 'ג1', 'א3']);
+});
+test('זיכרון: הגדרות פגומות מהדפדפן, ורמה שאין לה מספיק תמונות', () => {
+  for (const bad of [null, 5, 'x', { topic: '__proto__', size: 7, max: 99, peek: 3, names: 'x' }]) { const c = M.clean(bad); assert.equal(c.topic, 'animals'); assert.equal(c.size, 12); assert.equal(c.max, 3); assert.equal(c.peek, 10); assert.equal(c.names.length, 2); }
+  for (const k of Object.keys(M.TOPICS)) assert.ok(M.fits(k, M.clean({ topic: k, size: 36 }).size)); assert.equal(M.clean({ names: Array(20).fill('א') }).names.length, 8);
+  const s = M.start({ size: 6, peek: 0 }); for (let i = 0; i < 20; i++) { const t = s.target; M.draw(s); assert.notEqual(s.target, t); }
+});
