@@ -37,13 +37,13 @@ async def main():
     made=(await H.evaluate("async()=>(await fetch('/api/host',{method:'POST',body:JSON.stringify({password:'t'})})).json()"))['mine'][0]['questions']; assert len(made)==10 and all(of_show(q['text'],'כן, הסגנית') for q in made),made; assert await H.locator('.quiz:has-text("כן, הסגנית, רמה")').count()==0
     await H.click('[data-do=subject][data-v=media]'); await H.wait_for_selector('#sh'); assert await H.input_value('#sh')==''
     # תרגול לבד עם סדרה
-    T=await pg(360,740); await T.goto(B+'/'); await T.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await T.click('[data-do=soloHow][data-v=learn]'); await T.click('[data-do=subj][data-v=media]'); await T.click('[data-do=subj][data-v=parasha]'); await T.select_option('#sh','דוד חיים'); assert not (z:=await T.evaluate(LOOK)),z; assert not await T.query_selector('[data-do=grade]'); await T.screenshot(path='/tmp/w_show_train.png'); await T.click('[data-do=drill]')
+    T=await pg(360,740); await T.goto(B+'/'); await T.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await T.click('[data-do=soloHow][data-v=learn]'); await T.click('[data-do=soloSubj][data-v=media]'); await T.select_option('#sh','דוד חיים'); assert not (z:=await T.evaluate(LOOK)),z; assert not await T.query_selector('[data-do=grade]'); await T.screenshot(path='/tmp/w_show_train.png'); await T.click('[data-do=drill]')
     for _ in range(4): await T.wait_for_selector('.tile'); q=await T.inner_text('.ask'); assert of_show(q,'דוד חיים'),q; await T.click('.tile >> nth=0'); await T.click('[data-do=more]')
     tried={} # בכל חזרה של שאלה מנסים את התשובה הבאה, ולכן כל שאלה נפתרת אחרי 4 ניסיונות לכל היותר
     for _ in range(60):
       if await T.query_selector('text=עוד סיבוב'): break
       q=await T.inner_text('.ask'); tried[q]=tried.get(q,-1)+1; await T.click(f'.tile >> nth={tried[q]%4}'); await T.click('[data-do=more]')
-    await T.click('button:text-is("סדרה או נושא אחר")'); await T.click('[data-do=subj][data-v=math]'); assert 'הרמה לא משפיעה על שאלות המדיה' in await T.inner_text('#app') and not (z:=await T.evaluate(LOOK)),z
+    await T.click('button:text-is("סדרה או נושא אחר")'); await T.click('[data-do=soloSubj][data-v=""]'); assert 'הרמה לא משפיעה על שאלות המדיה' in await T.inner_text('#app') and not (z:=await T.evaluate(LOOK)),z
     await H.click('[data-do=subj][data-v=math]'); await H.click('[data-do=subj][data-v=media]'); assert not await H.query_selector('#sh')
     await H.wait_for_selector('#ct'); assert await H.locator('#ct option').all_inner_texts()==[str(n) for n in range(10,101,10)]
     # ספר שלם, ופרשה שמושלמת מאותו ספר

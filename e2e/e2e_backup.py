@@ -104,7 +104,7 @@ async def main():
       await H.click('[data-do=drill]');await H.wait_for_selector('.tile');assert int((await H.inner_text('header.top')).split('נשארו')[1].split()[0])>1
       # תרגול לבד באתר עם סדרה אחת
       media={q['text']:q['topic'] for q in json.load(open(ROOT+'/bank.json',encoding='utf8')) if q['subject']=='media'}
-      await H.reload();await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.click('[data-do=soloHow][data-v=learn]');await H.click('[data-do=subj][data-v=media]');await H.click('[data-do=subj][data-v=parasha]');await H.select_option('#sh','סולטיז');await H.click('[data-do=drill]')
+      await H.reload();await H.evaluate("(()=>{const b=document.createElement('button');b.dataset.do='train';document.getElementById('app').append(b);b.click()})()");await H.click('[data-do=soloHow][data-v=learn]');await H.click('[data-do=soloSubj][data-v=media]');await H.select_option('#sh','סולטיז');await H.click('[data-do=drill]')
       for _ in range(3):
         await H.wait_for_selector('.tile');t=(await H.inner_text('.ask')).strip();assert media.get(t)=='סולטיז',t;await H.click('.tile >> nth=0');await H.click('[data-do=more]')
       print('site show ok')

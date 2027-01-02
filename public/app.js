@@ -503,19 +503,20 @@ const brand = '<h1 class="sr">Quizzo</h1><img class="brand-logo" src="logo.jpeg"
 const FACE = { parasha: 4, math: 2, geometry: 10, english: 5, science: 15, geography: 13, media: 14, odd: 9 };
 const SOLO_N = [10, 20, 30], SOLO_HOW = { test: ['מבחן', 'עונים פעם אחת, ובסוף מקבלים ציון ורואים את הטעויות'], learn: ['תרגול', 'רואים מיד מה נכון, ושאלה שפספסתם חוזרת עד שיודעים'] };
 const solo = { count: 10, how: 'test', ...store.get('solo', {}) }; if (!SOLO_N.includes(solo.count)) solo.count = 10; if (!Object.hasOwn(SOLO_HOW, solo.how)) solo.how = 'test';
+const soloAll = () => pickq.subjects.length > 1;
 const soloSeen = new Set(); // שאלות שכבר היו בביקור הזה חוזרות רק כשנגמרו החדשות
 /* קודם הרמה שנבחרה. כשאין בה מספיק שאלות משלימים מהרמות הקרובות, אבל לא חורגים מפרשה או מסדרה שנבחרו */
 const soloList = () => {
   const own = fromBank(bank.questions, pickq, 9999), out = [...own.filter(q => !soloSeen.has(q.text)), ...own.filter(q => soloSeen.has(q.text))].slice(0, solo.count), narrow = pickq.topic && pickq.subjects.includes('parasha') || pickq.show && pickq.subjects.includes('media');
-  if (out.length < solo.count && !narrow) out.push(...perTopic(bank.questions, pickq, solo.count).filter(q => !out.some(o => o.text === q.text)).slice(0, solo.count - out.length));
+  if (out.length < solo.count && !narrow) { const has = new Set(out.map(q => q.text)), far = q => 2 * (leveled(q.subject) ? Math.abs(q.grade - pickq.grade) : 0) + soloSeen.has(q.text); out.push(...perTopic(bank.questions, pickq, 999).filter(q => !has.has(q.text)).sort((a, b) => far(a) - far(b)).slice(0, solo.count - out.length)); }
   return out;
 };
 const soloNote = () => { if (!bank) return ''; const n = fromBank(bank.questions, pickq, 9999).length, got = soloList().length; return got < solo.count ? `<small>במאגר יש לבחירה הזאת ${nq(got)}.</small>` : n < solo.count ? `<small>ברמה ${GR[pickq.grade - 1]}' יש ${nq(n)}, והשאר מהרמות הקרובות.</small>` : ''; };
-const soloKey = () => [[...pickq.subjects].sort().join('+'), pickq.subjects.includes('parasha') ? pickq.topic : '', pickq.subjects.includes('media') ? pickq.show : '', hasLevel() ? pickq.grade : 0].join('|');
+const soloKey = n => [n, [...pickq.subjects].sort().join('+'), pickq.subjects.includes('parasha') ? pickq.topic : '', pickq.subjects.includes('media') ? pickq.show : '', hasLevel() ? pickq.grade : 0].join('|');
 /* עולים רמה כשכל התשובות נכונות בניסיון הראשון. בפרשה שנבחרה ובמדיה הרמה לא קובעת את השאלות, ולכן אין לאן לעלות */
 const soloLeveled = () => pickq.subjects.some(s => leveled(s) && !(s === 'parasha' && pickq.topic));
 const soloNext = d => !d.fix && soloLeveled() && d.first === d.total && pickq.grade < GR.length ? pickq.grade + 1 : 0;
-const soloUp = d => d.fix || !soloLeveled() ? '' : soloNext(d) ? `<p class="up">הכול נכון! עליתם לרמה ${GR[pickq.grade]}'</p><button class="go" data-do="soloUp">ממשיכים לרמה ${GR[pickq.grade]}'</button>` : d.first === d.total ? '<p class="up">סיימתם את הרמה הגבוהה ביותר!</p>' : pickq.grade < GR.length ? `<p class="muted">עונים נכון על כל השאלות, ועולים לרמה ${GR[pickq.grade]}'.</p>` : '';
+const soloUp = d => d.fix || !soloLeveled() ? '' : soloNext(d) ? `<p class="up">הכול נכון! אפשר לעלות לרמה ${GR[pickq.grade]}'</p><button class="go" data-do="soloUp">עולים לרמה ${GR[pickq.grade]}'</button>` : d.first === d.total ? '<p class="up">סיימתם את הרמה הגבוהה ביותר!</p>' : pickq.grade < GR.length ? `<p class="muted">עונים נכון על כל השאלות, ועולים לרמה ${GR[pickq.grade]}'.</p>` : '';
 const soloMore = (d, again) => `<button ${d.wrong.length || soloNext(d) ? '' : 'class="go"'} data-do="drill">${again}</button><button data-do="train">${hasLevel() ? 'רמה או נושא אחר' : 'סדרה או נושא אחר'}</button><button class="link" data-do="home">למסך הראשי</button>`;
 /* הציון, השיא, וכל טעות עם התשובה הנכונה */
 const soloEnd = d => `<div class="phone solo-end"><div class="mid">${fruit(d.score >= 90 ? 0 : d.score >= 60 ? 5 : 11, d.score >= 60 ? 'wow' : 'happy')}<h1>${d.score === 100 ? 'מושלם!' : d.score >= 80 ? 'כל הכבוד!' : d.score >= 60 ? 'יפה מאוד!' : 'ממשיכים להתאמן!'}</h1><p class="huge solo-score"><small>הציון</small>${d.score}</p><p class="ask">${d.first} מתוך ${d.total} תשובות נכונות</p><p>${d.best == null ? 'זה המבחן הראשון שלכם בנושא הזה.' : d.score > d.best ? `שיא חדש! הקודם היה ${d.best}.` : `השיא שלכם: ${d.best}.`}</p>${soloUp(d)}
@@ -535,13 +536,13 @@ const S = {
       <div class="nick-action"><button class="go">זה אני, נכנסים</button></div></form>`,
   /* משחק לבד, בלי חדר ובלי רשת: מבחן עם ציון בסוף, או תרגול שבו כל טעות חוזרת עד שיודעים */
   train: () => `<div class="setup solo"><div class="row"><h1 class="grow">משחקים לבד</h1><button class="link" data-do="home">חזרה</button></div>
-      <section class="opt"><h2>איזה נושא?</h2><div class="seg subs">${Object.entries(SUBJ).map(([k, n]) => `<button data-do="subj" data-v="${k}" aria-pressed="${pickq.subjects.includes(k)}">${fruit(FACE[k])}<b>${n}</b></button>`).join('')}</div><small>אפשר לבחור יותר מנושא אחד.</small>${topicPick()}</section>
+      <section class="opt"><h2>איזה נושא?</h2><div class="seg subs">${Object.entries(SUBJ).map(([k, n]) => `<button data-do="soloSubj" data-v="${k}" aria-pressed="${!soloAll() && pickq.subjects.includes(k)}">${fruit(FACE[k])}<b>${n}</b></button>`).join('')}</div><div class="chips" style="justify-content:start"><button data-do="soloSubj" data-v="" aria-pressed="${soloAll()}">מכל הנושאים</button></div>${soloAll() ? '' : topicPick()}</section>
       ${levelPick()}
       <section class="opt"><h2>כמה שאלות?</h2><div class="chips" style="justify-content:start">${SOLO_N.map(n => `<button data-do="soloN" data-v="${n}" aria-pressed="${solo.count === n}">${n}</button>`).join('')}</div>${soloNote()}</section>
       <section class="opt"><h2>איך משחקים?</h2><div class="seg two-seg">${Object.entries(SOLO_HOW).map(([k, [a, b]]) => `<button data-do="soloHow" data-v="${k}" aria-pressed="${solo.how === k}">${a}<small>${b}</small></button>`).join('')}</div></section>
-      <div class="dock"><span class="grow"><b>${esc(pickTitle())}</b><small>${SOLO_HOW[solo.how][0]}, בלי שעון</small></span><button class="go" data-do="drill">מתחילים</button></div></div>`,
+      <div class="dock"><span class="grow"><b>${esc(soloAll() ? `כל הנושאים, רמה ${GR[pickq.grade - 1]}'` : pickTitle())}</b><small>${SOLO_HOW[solo.how][0]}, בלי שעון</small></span><button class="go" data-do="drill">מתחילים</button></div></div>`,
   drill: () => {
-    const d = drill, q = d.list[0]; if (!q) return d.test ? soloEnd(d) : `<div class="phone"><div class="mid">${fruit(d.first === d.total ? 0 : 5, 'wow')}<h1>${d.first === d.total ? 'מושלם!' : 'סיימתם!'}</h1><p class="ask">${d.first} מתוך ${d.total} בניסיון הראשון</p>${d.first < d.total ? '<p>ואת כל השאר למדתם בדרך.</p>' : ''}${soloUp(d)}${soloMore(d, 'עוד סיבוב')}</div></div>`;
+    const d = drill, q = d.list[0]; if (!q) return d.test ? soloEnd(d) : `<div class="phone"><div class="mid">${fruit(d.first === d.total ? 0 : 5, 'wow')}<h1>${d.first === d.total ? 'מושלם!' : 'סיימתם!'}</h1><p class="ask">${d.first} מתוך ${d.total} בניסיון הראשון</p>${d.first < d.total ? '<p>ואת כל השאר למדתם בדרך.</p>' : ''}${soloUp(d)}${soloMore(d, solo.how === 'test' ? 'מבחן נוסף' : 'עוד סיבוב')}</div></div>`;
     const done = d.pick != null, show = done && !d.test, n = d.total - d.list.length;
     return `<div class="phone"><header class="top"><span class="grow">${SUBJ[q.subject]}${q.again ? ', ניסיון נוסף' : ''}</span><span>${d.test ? `שאלה ${n + 1} מתוך ${d.total}` : `נשארו ${d.list.length}`}</span><button class="small link" data-do="soloOut">יציאה</button></header><div class="clock"><i style="width:${100 * (d.test ? n : d.known) / d.total}%"></i></div>${head(q)}
       <div class="tiles ${visual(q) ? 'visual-odd' : ''}">${q.options.map((o, i) => `<button class="tile t${i} ${show ? i === q.correct ? 'on' : 'dim' : d.test && d.pick === i ? 'on' : ''}" data-do="try" data-i="${i}" ${d.test ? `aria-pressed="${d.pick === i}"` : ''} ${show ? 'disabled style="opacity:1"' : ''}>${mark(i)}<span dir="auto">${visualAnswer(q, o)}</span></button>`).join('')}</div>
@@ -946,7 +947,10 @@ const copy = async (t, ok) => {
 const blank = () => ({ type: 'choice', text: '', emoji: '', options: ['', '', '', ''], correct: 0, seconds: 20, explain: '', source: '' });
 
 const padded = q => { const x = { ...blank(), ...q, options: [...q.options] }; if (x.type !== 'tf') while (x.options.length < 4) x.options.push(''); return x; };
-const soloStart = (list, test, fix = false) => { drill = { list: list.map(({ again, ...q }) => q), total: list.length, known: 0, first: 0, pick: null, test, fix, wrong: [] }; go('drill'); soloRead(); };
+const soloStart = (list, test, fix = false) => { drill = { list: list.map(({ again, ...q }) => q), total: list.length, known: 0, first: 0, pick: null, test, fix, wrong: [] }; calmDown(); soloShow(); soloRead(); };
+/* שאלה חדשה או ציון: קורא מסך ומקלדת מתחילים משם, ולחיצה כפולה על הכפתור הקודם לא נוחתת על כפתור חדש */
+let soloAt = 0, lastTap = [0, 0, 0]; const soloShow = () => { if (!drill.list.length || drill.list.length === drill.total) soloAt = Date.now(); document.getElementById('say').textContent = ''; go('drill'); const t = app.querySelector(drill.list.length ? '.phone .ask' : '.mid h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
+const doubled = e => { const [t, x, y] = lastTap, now = Date.now(); if (!e.detail) return false; lastTap = [now, e.clientX, e.clientY]; return screen === 'drill' && now - soloAt < 700 && now - t < 700 && Math.hypot(e.clientX - x, e.clientY - y) < 40; };
 /* שאלה חדשה: מי שביקש הקראה שומע הכול, וגם בלי זה התשובות באנגלית מושמעות */
 const soloRead = () => { const q = drill.list[0]; if (aloud) say(q); else { hush(); if (sound && voiced(q)) playWords(wordsOf(q)); } };
 const keepPick = () => { store.set('pick', pickq); draw(); }, shuffle = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = rnd(i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -976,18 +980,19 @@ const DO = {
   pause() { if (screen === 'couch') return couchPause(); act('pause'); }, plus() { act('more'); },
   home() { leaveAll(); go('home'); },
   async setup() { draft = null; if (!DEMO && !password) return go('login'); leaveAll(); if (!DEMO) live = (await call('host', { password })).rooms || []; go('setup'); },
-  train() { go('train'); },
+  train() { if (pickq.subjects.length > 1 && pickq.subjects.length < Object.keys(SUBJ).length) return DO.soloSubj({ v: pickq.subjects[0] }); go('train'); },
+  soloSubj(d) { pickq.subjects = d.v ? [d.v] : Object.keys(SUBJ); if (d.v !== 'parasha') pickq.topic = ''; if (d.v !== 'media') pickq.show = ''; store.set('pick', pickq); screen === 'train' ? draw() : go('train'); },
   soloN(d) { solo.count = +d.v; store.set('solo', solo); draw(); }, soloHow(d) { solo.how = d.v; store.set('solo', solo); draw(); },
-  async drill() { const { grade, subjects, topic, show } = pickq, list = DEMO ? soloList() : (await call('practice', { grade, subjects, topic, show, count: solo.count })).questions; if (!list.length) throw new Error('אין שאלות לבחירה הזאת'); for (const q of list) soloSeen.add(q.text); soloStart(shuffle(list), solo.how === 'test'); },
+  async drill() { const { grade, subjects, topic, show } = pickq, list = DEMO ? soloList() : (await call('practice', { grade, subjects, topic, show, count: solo.count })).questions; if (!list.length) throw new Error('אין שאלות לבחירה הזאת'); for (const q of list) soloSeen.add(q.text); soloStart(list, solo.how === 'test'); },
   soloFix() { soloStart(drill.wrong.map(([q]) => q), false, true); },
   soloUp() { const g = soloNext(drill); if (!g) return; pickq.grade = g; store.set('pick', pickq); return DO.drill(); },
   soloOut() { return drill.test && drill.total > drill.list.length ? twice('soloOut', 'לחצו שוב כדי לצאת. המבחן לא יישמר', DO.home) : DO.home(); },
-  try(d) { hush(); const q = drill.list[0]; drill.pick = +d.i; if (drill.test) { buzz(10); draw(); return app.querySelector('[data-do=more]').focus(); } if (drill.pick === q.correct) { drill.known++; if (!q.again) drill.first++; buzz([30, 40, 60]); } else buzz(15); document.getElementById('say').textContent = drill.pick === q.correct ? 'נכון!' : 'התשובה הנכונה: ' + q.options[q.correct]; draw(); app.querySelector('[data-do=more]').focus(); },
+  try(d) { hush(); const q = drill.list[0]; drill.pick = +d.i; if (drill.test) { buzz(10); draw(); return app.querySelector('[data-do=try][aria-pressed=true]').focus(); } if (drill.pick === q.correct) { drill.known++; if (!q.again) drill.first++; buzz([30, 40, 60]); } else buzz(15); document.getElementById('say').textContent = drill.pick === q.correct ? 'נכון!' : 'התשובה הנכונה: ' + q.options[q.correct]; draw(); app.querySelector('[data-do=more]').focus(); },
   more() {
     const q = drill.list.shift(), ok = drill.pick === q.correct; if (drill.test) ok ? drill.first++ : drill.wrong.push([q, drill.pick]); else if (!ok) { q.again = true; drill.list.push(q); }
-    drill.pick = null; if (drill.list.length) { go('drill'); return soloRead(); }
-    hush(); if (drill.test) { drill.score = Math.round(100 * drill.first / drill.total); const all = store.get('best', {}), k = soloKey(); drill.best = all[k] ?? null; if (drill.score > (drill.best ?? -1)) store.set('best', { ...all, [k]: drill.score }); }
-    go('drill'); if (!drill.test || drill.score >= 60) burst(120, .4);
+    drill.pick = null; if (drill.list.length) { soloShow(); return soloRead(); }
+    hush(); if (drill.test) { drill.score = Math.round(100 * drill.first / drill.total); const all = store.get('best', {}), k = soloKey(drill.total); drill.best = all[k] ?? null; if (drill.score > (drill.best ?? -1)) store.set('best', { ...all, [k]: drill.score }); }
+    soloShow(); if (!drill.test || drill.score >= 60) burst(120, .4);
   },
   teams(d) { opts.teams = +d.v; store.set('opts', opts); draw(); }, theme(d) { opts.theme = d.v; store.set('opts', opts); draw(); },
   async rejoin(d) { const r = await call(`rooms/${d.pin}/host`, { password }), pad = !!d.pad; meta = r; played = null; store.set('seat', { ...r, host: true, pad }); conn = remote(r.pin, r.token, onView, gone, pad); },
@@ -1059,7 +1064,7 @@ const DO = {
   csv() { copy(['משתתף\tנכונות\tניקוד', ...view.results.map(r => [r.name, r.right, r.score].join('\t')), '', 'שאלה\tענו נכון\tמתוך', ...view.report.map(r => [r.text, r.right, r.of].join('\t'))].join('\n'), 'הדוח הועתק. הדביקו בגיליון'); }
 };
 const run = async f => { try { await f(); } catch (e) { toast(e.message); if (e.status === 401) { password = ''; } } };
-app.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { run(() => restoring && BUSY.has(b.dataset.do) ? wait() : DO[b.dataset.do](b.dataset, e, b)); if (e.detail && (screen === 'couch' || view?.role === 'host')) b.blur(); } }); // אחרי עכבר או מגע המקשים חוזרים לנהל את המשחק
+app.addEventListener('click', e => { const b = e.target.closest('[data-do]'), twin = doubled(e); if (b && !b.disabled && !twin) { run(() => restoring && BUSY.has(b.dataset.do) ? wait() : DO[b.dataset.do](b.dataset, e, b)); if (e.detail && (screen === 'couch' || view?.role === 'host')) b.blur(); } }); // אחרי עכבר או מגע המקשים חוזרים לנהל את המשחק
 app.addEventListener('click', e => { const label = e.target.closest('.choice-control>label'); if (label) { e.preventDefault(); label.parentElement.querySelector('details').open = true; } for (const menu of app.querySelectorAll('.choice-picker[open]')) if (!menu.contains(e.target) && menu !== label?.parentElement.querySelector('details')) menu.open = false; });
 app.addEventListener('keydown', e => { // חצים ברשימת הבחירה
   const box = e.target.closest?.('.choice-picker[open]'); if (!box || !['ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault();

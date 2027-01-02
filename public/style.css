@@ -604,3 +604,4 @@ button.tile,.show .tile{box-shadow:0 5px 0 #2a142040}button.tile.on{box-shadow:0
 .solo-score{display:grid;justify-items:center;margin:0;font:700 clamp(84px,22vw,130px)/.85 Karantina,Rubik,sans-serif}.solo-score small{font:600 18px/1.2 Rubik,sans-serif}
 .solo-wrong{display:grid;gap:12px;width:100%}.solo-wrong .note{display:grid;gap:8px}.solo-wrong .ask{font-size:19px;text-align:start}.solo-wrong .pic{max-height:140px;justify-self:start}.solo-wrong p{margin:0}.solo-wrong .bad{color:#8d1630}.solo-wrong .good{color:#2f5210}
 .solo-end .up,.phone .mid .up{font-size:21px;font-weight:700;margin:0}
+.solo-wrong .odd-art{margin-inline-end:6px}.phone .ask:focus:not(:focus-visible),.mid h1:focus:not(:focus-visible){outline:0}
