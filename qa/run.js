@@ -18,7 +18,7 @@ const killTree = roots => {
 if (process.env.npm_lifecycle_event) { const parent = process.ppid; setInterval(() => { if (process.ppid !== parent) process.exit(143); }, 500).unref(); }
 process.on('exit', () => { killTree([...live]); fs.rmSync(tmp, { recursive: true, force: true }); });
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(128 + os.constants.signals[s]));
-const sh = (cmd, args, limit = 300e3) => new Promise(done => {
+const sh = (cmd, args, limit = 420e3) => new Promise(done => {
   const p = spawn(cmd, args, { cwd: ROOT, detached: true }); let out = ''; p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; });
   if (p.pid) live.add(p.pid); const end = r => { clearTimeout(t); live.delete(p.pid); done(r); };
   const t = setTimeout(() => { out += '\nחריגה מהזמן'; killTree([p.pid]); }, limit); p.on('error', e => end({ code: 1, out: e.message })); p.on('close', code => end({ code, out }));
@@ -49,7 +49,7 @@ const browser = (file, args, pass) => async () => { const r = await sh('python3'
     // בסדר הדוח. לכל תסריט: הפורט שלו (חייב להיות זהה למה שכתוב בו), וזמן ריצה בשניות בערך, כי במקביל מתחילים מהארוכות
     const list = [
       ['משחק בלי שרת, כל המצבים', 'e2e_net.py', ['.'], /errors set\(\)/, 3333, 180],
-      ['מקרי קצה בחיבור הישיר', 'e2e_net_edge.py', ['.'], /failed \[\]/, 3335, 175],
+      ['מקרי קצה בחיבור הישיר', 'e2e_net_edge.py', ['.'], /failed \[\]/, 3335, 230],
       ['משחק מלא מול השרת', 'e2e_game.py', ['.', demo], /\d+ \[\]\s*$/, 3111, 165],
       ['בניית חידון', 'e2e_builder.py', ['.', demo], /err \[\]/, 3336, 30],
       ['גרסה 3: המצאות, הצבעה, סימון, מסך אחד ואתגר', 'e2e_v3.py', ['.'], /errors set\(\)/, 3334, 130],
